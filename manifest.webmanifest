@@ -1,0 +1,15 @@
+{
+  "name": "CodeC — Apprends le C & le Bash",
+  "short_name": "CodeC",
+  "description": "Apprends à coder en C et en Bash : leçons interactives, défis et gamification.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11131c",
+  "theme_color": "#11131c",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

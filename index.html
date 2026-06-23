@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CodeC — Apprends le C & le Bash</title>
+<meta name="description" content="Apprends à coder en C et en Bash : leçons interactives, défis et gamification, façon Mimo.">
+<meta name="theme-color" content="#11131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CodeC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
   :root{
     --bg:#0d1326; --bg2:#131b33; --card:#1a2342; --card2:#212c4f;
@@ -452,6 +461,43 @@
   .lang-toggle{ display:flex; background:var(--card2); border:1px solid var(--line); border-radius:13px; padding:3px; margin-right:auto; gap:2px }
   .lt-btn{ background:none; border:none; color:var(--muted); font-weight:900; font-size:13px; padding:6px 14px; border-radius:10px; cursor:pointer; font-family:inherit; transition:all .15s }
   .lt-btn.on{ background:linear-gradient(180deg,var(--primary),var(--primary-d)); color:#06281a; box-shadow:0 2px 6px var(--primary-glow) }
+
+  /* ===== Éditeur avec coloration live ===== */
+  .ce{ position:relative; height:200px; background:#0a1029; }
+  .ce-hl{ position:absolute; inset:0; margin:0; overflow:auto; pointer-events:none; color:#dfe6ff; }
+  .ce-ta{ position:absolute; inset:0; width:100%; height:100%; border:none; outline:none; resize:none; background:transparent; color:transparent; caret-color:#9af5c0; -webkit-text-fill-color:transparent; }
+  .ce-hl, .ce-ta{ font-family:var(--mono); font-size:13.5px; line-height:1.6; padding:13px 14px; white-space:pre; tab-size:4; box-sizing:border-box; }
+  .ce-ta::selection{ background:rgba(120,150,255,.35); }
+  .ce-tall{ height:230px } .ce-short{ height:165px }
+  .stdin-wrap{ margin-bottom:14px }
+  .stdin-wrap label{ display:block; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:var(--muted2); margin-bottom:6px }
+  textarea.stdin{ width:100%; background:#0a1029; border:1px solid var(--line); border-radius:11px; color:#cfe3ff; font-family:var(--mono); font-size:13px; padding:9px 12px; resize:vertical; min-height:42px; outline:none }
+
+  /* ===== Objectif du jour ===== */
+  .goal-card{ display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,var(--card),var(--card2)); border:1px solid var(--line); border-radius:18px; padding:14px 16px; margin-bottom:12px }
+  .goal-ring{ width:48px; height:48px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; font-size:20px; background:conic-gradient(var(--primary) var(--p,0%), #232a42 0); position:relative }
+  .goal-ring::after{ content:''; position:absolute; inset:5px; border-radius:50%; background:var(--bg2) }
+  .goal-ring span{ position:relative; z-index:1 }
+  .goal-info{ flex:1 } .goal-info .gt{ font-weight:900; font-size:14px } .goal-info .gd{ font-size:12px; color:var(--muted); font-weight:700 }
+  .goal-card.done{ border-color:var(--primary); box-shadow:0 0 0 1px var(--primary) inset }
+
+  /* ===== Accessibilité ===== */
+  button:focus-visible, .choice:focus-visible, .chip:focus-visible, textarea:focus-visible, .node .dot:focus-visible, .lt-btn:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; border-radius:10px }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0 }
+
+  .prof-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px }
+  .prof-actions .btn{ flex:1; min-width:130px }
+
+  /* ===== Bannière d'installation PWA ===== */
+  .install-banner{ position:fixed; left:50%; bottom:78px; width:calc(100% - 24px); max-width:456px; z-index:60; display:flex; align-items:center; gap:11px; background:linear-gradient(135deg,var(--card2),var(--card)); border:1px solid var(--primary); border-radius:18px; padding:11px 12px; box-shadow:0 14px 34px rgba(0,0,0,.55); transform:translateX(-50%) translateY(160%); visibility:hidden; transition:transform .45s cubic-bezier(.2,.9,.3,1.3), visibility .45s }
+  .install-banner.show{ transform:translateX(-50%) translateY(0); visibility:visible }
+  .install-banner .ib-ico{ width:42px; height:42px; flex:0 0 auto }
+  .install-banner .ib-ico svg{ width:42px; height:42px; border-radius:12px; display:block }
+  .install-banner .ib-txt{ flex:1; display:flex; flex-direction:column; min-width:0 }
+  .install-banner .ib-txt b{ font-weight:900; font-size:14px }
+  .install-banner .ib-txt span{ font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.3 }
+  .install-banner #ib-action{ flex:0 0 auto; padding:9px 15px }
+  .install-banner .ib-close{ background:none; border:none; color:var(--muted); font-size:15px; cursor:pointer; padding:4px 2px; flex:0 0 auto }
 </style>
 </head>
 <body>
@@ -489,8 +535,9 @@
     <div class="examples" id="sb-examples"></div>
     <div class="editor-wrap">
       <div class="editor-top"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="fname" id="sb-file">main.c</span></div>
-      <textarea class="code" id="sb-code" spellcheck="false"></textarea>
+      <div class="ce ce-tall"><pre class="ce-hl" id="sb-code-hl" aria-hidden="true"><code></code></pre><textarea class="code ce-ta" id="sb-code" spellcheck="false" aria-label="Éditeur de code"></textarea></div>
     </div>
+    <div class="stdin-wrap" id="sb-stdin-wrap"><label for="sb-stdin">Entrée standard (pour scanf / read)</label><textarea class="stdin" id="sb-stdin" spellcheck="false" placeholder="ex : 3 4"></textarea></div>
     <div class="row">
       <button class="btn primary" id="sb-run">▶ Exécuter</button>
       <button class="btn ghost" style="flex:0 0 44%" id="sb-clear">Effacer</button>
@@ -513,10 +560,15 @@
     </div>
     <div class="section-t">🏆 Succès <span id="p-badgecount" style="color:var(--muted);font-weight:600;font-size:13px"></span></div>
     <div class="badges" id="badges"></div>
-    <div style="margin-top:22px">
-      <button class="btn ghost sm" id="p-reset">Réinitialiser ma progression</button>
+    <div class="section-t" style="margin-top:22px">⚙️ Réglages</div>
+    <div class="prof-actions">
+      <button class="btn ghost sm" id="p-sound">🔊 Sons : activés</button>
+      <button class="btn ghost sm" id="p-export">⬇️ Exporter</button>
+      <button class="btn ghost sm" id="p-import">⬆️ Importer</button>
+      <button class="btn ghost sm" id="p-reset">🗑️ Réinitialiser</button>
     </div>
-    <p style="text-align:center;color:var(--muted2);font-size:11px;margin-top:18px">CodeC · apprentissage du langage C · ta progression est sauvegardée sur cet appareil</p>
+    <input type="file" id="p-importfile" accept="application/json,.json" class="sr-only">
+    <p style="text-align:center;color:var(--muted2);font-size:11px;margin-top:18px">CodeC · apprentissage du C &amp; du Bash · progression sauvegardée sur cet appareil</p>
   </section>
 
   <!-- Bottom nav -->
@@ -539,7 +591,7 @@
 <!-- Lesson overlay -->
 <div class="overlay" id="lesson">
   <div class="lhead">
-    <button class="x" id="l-close">✕</button>
+    <button class="x" id="l-close" aria-label="Quitter la leçon">✕</button>
     <div class="progbar"><i id="l-prog"></i></div>
     <div class="hearts">❤️ <span id="l-hearts">5</span></div>
   </div>
@@ -550,7 +602,7 @@
 <!-- Challenge overlay -->
 <div class="overlay" id="challenge">
   <div class="lhead">
-    <button class="x" id="c-close">✕</button>
+    <button class="x" id="c-close" aria-label="Quitter le défi">✕</button>
     <div style="flex:1;min-width:0"><div id="c-title" style="font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="c-sub" style="font-size:12px;color:var(--muted)"></div></div>
     <div class="stat gem"><span class="ico">💎</span><span id="c-xp">0</span></div>
   </div>
@@ -573,6 +625,14 @@
 </div>
 
 <div class="toast" id="toast"><span class="ti">⭐</span><span id="toast-txt"></span></div>
+
+<!-- Bannière d'installation PWA -->
+<div class="install-banner" id="install-banner" role="dialog" aria-label="Installer l'application">
+  <div class="ib-ico"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="iblg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee08a"/><stop offset="1" stop-color="#1fa85a"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#iblg)"/><path d="M168 176 L250 256 L168 336" fill="none" stroke="#06281a" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><rect x="282" y="306" width="86" height="34" rx="17" fill="#06281a"/></svg></div>
+  <div class="ib-txt"><b>Installer CodeC</b><span id="ib-sub">Ajoute l'app à ton écran d'accueil</span></div>
+  <button class="btn primary sm" id="ib-action">Installer</button>
+  <button class="ib-close" id="ib-close" aria-label="Fermer">✕</button>
+</div>
 
 <script>
 /* =========================================================================
@@ -941,7 +1001,7 @@ const CRuntime = (function(){
     return {v:lv.vr.value[lv.idx]||0, t:lv.vr.type};
   }
   function writeLV(lv,val){
-    if(lv.kind==='var'){ lv.vr.value=coerce(val, lv.vr.type==='string'?'int':lv.vr.type); return; }
+    if(lv.kind==='var'){ if(lv.vr.type==='string'){ lv.vr.value=(typeof val.v==='string')?val.v:String.fromCharCode(Math.trunc(toNum(val.v))); } else lv.vr.value=coerce(val, lv.vr.type); return; }
     if(lv.vr.type==='string'){ const arr=lv.vr.value.split(''); while(arr.length<=lv.idx)arr.push('\0'); arr[lv.idx]=String.fromCharCode(Math.trunc(toNum(val.v))); lv.vr.value=arr.join(''); return; }
     lv.vr.value[lv.idx]=coerce(val, lv.vr.type);
   }
@@ -1041,6 +1101,7 @@ const BashRuntime = (function(){
       if(c==='\\'){ cur+=c+(src[i+1]||''); i+=2; continue; }
       if(c==='('){ paren++; cur+=c; i++; continue; }
       if(c===')'){ if(paren>0)paren--; cur+=c; i++; continue; }
+      if(c===';'&&src[i+1]===';'&&paren===0){ push(); out.push(';;'); i+=2; continue; }
       if((c==='\n'||c===';')&&paren===0){ push(); i++; continue; }
       cur+=c; i++;
     }
@@ -1057,7 +1118,7 @@ const BashRuntime = (function(){
   }
   function run(code, stdin){
     const out=[]; let outLen=0;
-    const env=Object.create(null), funcs=Object.create(null), pos=[]; let lastStatus=0;
+    const env=Object.create(null), funcs=Object.create(null), arrays=Object.create(null), pos=[]; let lastStatus=0;
     const stdinLines=(stdin||'').length? String(stdin).replace(/\r/g,'').split('\n') : []; let inPos=0;
     let iter=0;
     function ExitSig(c){ this.c=c; } function BreakSig(){} function ContinueSig(){}
@@ -1095,7 +1156,12 @@ const BashRuntime = (function(){
         if(str[j+1]==='('){ let k=j+2,depth=1,s=''; while(k<n&&depth>0){ if(str[k]==='(')depth++; else if(str[k]===')'){depth--; if(depth===0)break;} s+=str[k]; k++; } k++; if(str[k]===')')k++; return [String(arithExec(s)), k]; }
         let k=j+1,depth=1,s=''; while(k<n&&depth>0){ if(str[k]==='(')depth++; else if(str[k]===')'){depth--; if(depth===0)break;} s+=str[k]; k++; } k++; return [captureOutput(s).replace(/\n+$/,''), k];
       }
-      if(str[j]==='{'){ let k=j+1,name=''; while(k<n&&str[k]!=='}'){name+=str[k];k++;} k++; if(name[0]==='#'){ const vn=name.slice(1); return [String((env[vn]||'').length), k]; } const vn=name.replace(/[:#%\/].*$/,''); return [env[vn]!==undefined?env[vn]:'', k]; }
+      if(str[j]==='{'){ let k=j+1,name=''; while(k<n&&str[k]!=='}'){name+=str[k];k++;} k++; let mm;
+        if(mm=/^#(\w+)\[[@*]\]$/.exec(name)){ return [String((arrays[mm[1]]||[]).length), k]; }
+        if(mm=/^(\w+)\[[@*]\]$/.exec(name)){ return [(arrays[mm[1]]||[]).join(' '), k]; }
+        if(mm=/^(\w+)\[(.+)\]$/.exec(name)){ const ix=Math.trunc(arithEval(mm[2])); const v=(arrays[mm[1]]||[])[ix]; return [v!==undefined?String(v):'', k]; }
+        if(name[0]==='#'){ const vn=name.slice(1); return [String((env[vn]||'').length), k]; }
+        const vn=name.replace(/[:#%\/].*$/,''); return [env[vn]!==undefined?env[vn]:'', k]; }
       if(/[0-9]/.test(str[j])){ const d=+str[j]; return [pos[d-1]!==undefined?pos[d-1]:'', j+1]; }
       if(str[j]==='#'){ return [String(pos.length), j+1]; }
       if(str[j]==='?'){ return [String(lastStatus), j+1]; }
@@ -1134,6 +1200,9 @@ const BashRuntime = (function(){
       if(c==='%'){ let j=i+1,spec='%'; while(j<fmt.length&&'-+ 0#.0123456789'.includes(fmt[j])){spec+=fmt[j];j++;} const conv=fmt[j]; i=j; if(conv==='%'){res+='%';continue;} const a=args[ai++]; if(conv==='d'||conv==='i')res+=String(parseInt(a,10)||0); else if(conv==='s')res+=(a!==undefined?String(a):''); else if(conv==='f')res+=String(parseFloat(a)||0); else res+=(a!==undefined?String(a):''); continue; }
       res+=c; } return res; }
     function runSimple(cmdStr){ cmdStr=String(cmdStr).trim(); if(!cmdStr) return 0;
+      let am;
+      if((am=/^([A-Za-z_]\w*)=\((.*)\)$/.exec(cmdStr)) && firstTokEnd(cmdStr)===cmdStr.length){ arrays[am[1]]=expandWords(am[2]); env[am[1]]=arrays[am[1]][0]!==undefined?arrays[am[1]][0]:''; return 0; }
+      if((am=/^([A-Za-z_]\w*)\[(.+?)\]=(.*)$/.exec(cmdStr)) && firstTokEnd(cmdStr)===cmdStr.length){ if(!arrays[am[1]])arrays[am[1]]=[]; arrays[am[1]][Math.trunc(arithEval(am[2]))]=expandValue(am[3]); return 0; }
       if(/^[A-Za-z_]\w*=/.test(cmdStr) && firstTokEnd(cmdStr)===cmdStr.length){ const eq=cmdStr.indexOf('='); env[cmdStr.slice(0,eq)] = expandValue(cmdStr.slice(eq+1)); return 0; }
       const words=expandWords(cmdStr); if(!words.length) return 0;
       const cmd=words[0], args=words.slice(1);
@@ -1155,14 +1224,32 @@ const BashRuntime = (function(){
       }
     }
     function evalCond(cmdStr){ cmdStr=String(cmdStr).trim();
-      if(cmdStr.startsWith('((')){ const inner=cmdStr.slice(2, cmdStr.lastIndexOf('))')); return arithEval(inner)!==0; }
+      if(cmdStr.startsWith('((')){ const inner=cmdStr.slice(2, cmdStr.lastIndexOf('))')); return arithEval(expandValue(inner))!==0; }
       if(cmdStr.startsWith('[[')){ const inner=cmdStr.slice(2, cmdStr.lastIndexOf(']]')); return evalTest(expandWords(inner)); }
       if(cmdStr.startsWith('[')){ const inner=cmdStr.slice(1, cmdStr.lastIndexOf(']')); return evalTest(expandWords(inner)); }
       return runSimple(cmdStr)===0;
     }
     const fw=line=>{ const m=/^(\S+)/.exec(line); return m?m[1]:''; };
-    const isOpener=kw=>kw==='if'||kw==='for'||kw==='while'||kw==='until';
-    function skipStructure(lines, idx){ let depth=0; do{ const kw=fw(lines[idx]); if(isOpener(kw))depth++; else if(kw==='fi'||kw==='done')depth--; idx++; } while(idx<lines.length&&depth>0); return idx; }
+    const isOpener=kw=>kw==='if'||kw==='for'||kw==='while'||kw==='until'||kw==='case';
+    function skipStructure(lines, idx){ let depth=0; do{ const kw=fw(lines[idx]); if(isOpener(kw))depth++; else if(kw==='fi'||kw==='done'||kw==='esac')depth--; idx++; } while(idx<lines.length&&depth>0); return idx; }
+    function matchCasePat(pat, val){ pat=pat.trim(); if(pat==='*')return true; const re='^'+pat.replace(/[.+^${}()|\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$'; try{ return new RegExp(re).test(val); }catch(e){ return pat===val; } }
+    function execCase(lines, idx){
+      const m=/^case\s+(.*)\s+in$/.exec(lines[idx].trim()) || /^case\s+(.+?)\s+in\b/.exec(lines[idx].trim());
+      const val = m? expandWords(m[1]).join(' ') : '';
+      const endAfter=skipStructure(lines, idx);
+      idx++; let done=false;
+      while(idx<lines.length && fw(lines[idx])!=='esac'){
+        const pm=/^([^)]*)\)\s*(.*)$/.exec(lines[idx]);
+        if(!pm){ idx++; continue; }
+        const pats=pm[1].split('|'); const inlineCmd=pm[2].trim();
+        const body=[]; if(inlineCmd) body.push(inlineCmd);
+        let j=idx+1;
+        while(j<lines.length && lines[j]!==';;' && fw(lines[j])!=='esac'){ body.push(lines[j]); j++; }
+        if(!done && pats.some(p=>matchCasePat(p,val))){ execBlock(body,0,[]); done=true; }
+        idx = (lines[j]===';;') ? j+1 : j;
+      }
+      return endAfter;
+    }
     function skipBody(lines, idx, stops){ while(idx<lines.length){ const kw=fw(lines[idx]); if(stops.includes(kw))return idx; if(isOpener(kw))idx=skipStructure(lines,idx); else idx++; } return idx; }
     function findDo(lines, idx){ let i=idx+1,depth=0; while(i<lines.length){ const kw=fw(lines[i]); if(kw==='do'&&depth===0)return i; if(isOpener(kw))depth++; else if(kw==='fi'||kw==='done'){ if(depth>0)depth--; } i++; } return idx; }
     function execIf(lines, idx){
@@ -1182,7 +1269,7 @@ const BashRuntime = (function(){
     function execFor(lines, idx){
       const header=lines[idx].trim(); const doIdx=findDo(lines, idx), bodyStart=doIdx+1, endAfter=skipStructure(lines, idx);
       let m=/^for\s*\(\((.*)\)\)\s*$/.exec(header);
-      if(m){ const p=m[1].split(';'); arithExec(p[0]||''); while((p[1]?arithEval(p[1]):1)!==0){ guard(); try{ execBlock(lines, bodyStart, ['done']); }catch(e){ if(e instanceof BreakSig)break; if(!(e instanceof ContinueSig))throw e; } arithExec(p[2]||''); } return endAfter; }
+      if(m){ const p=m[1].split(';'); arithExec(expandValue(p[0]||'')); while((p[1]?arithEval(expandValue(p[1])):1)!==0){ guard(); try{ execBlock(lines, bodyStart, ['done']); }catch(e){ if(e instanceof BreakSig)break; if(!(e instanceof ContinueSig))throw e; } arithExec(expandValue(p[2]||'')); } return endAfter; }
       m=/^for\s+(\w+)\s+in\s+(.*)$/.exec(header);
       if(m){ const v=m[1], list=expandWords(m[2]); for(const w of list){ guard(); env[v]=w; try{ execBlock(lines, bodyStart, ['done']); }catch(e){ if(e instanceof BreakSig)break; if(!(e instanceof ContinueSig))throw e; } } return endAfter; }
       return endAfter;
@@ -1199,6 +1286,8 @@ const BashRuntime = (function(){
         if(kw==='if'){ idx=execIf(lines, idx); continue; }
         if(kw==='for'){ idx=execFor(lines, idx); continue; }
         if(kw==='while'||kw==='until'){ idx=execWhile(lines, idx, kw); continue; }
+        if(kw==='case'){ idx=execCase(lines, idx); continue; }
+        if(line.startsWith('((')){ const inner=line.slice(2, line.lastIndexOf('))')); const v=arithExec(expandValue(inner)); lastStatus=(v!==0)?0:1; idx++; continue; }
         if(kw==='break'){ throw new BreakSig(); }
         if(kw==='continue'){ throw new ContinueSig(); }
         const fm=/^([A-Za-z_]\w*)\s*\(\)\s*\{?$/.exec(line) || /^function\s+([A-Za-z_]\w*)/.exec(line);
@@ -2272,6 +2361,161 @@ COURSE.push({
   ]
 });
 
+COURSE.push({
+  id:'ch21', icon:'🔡', title:'Chaînes : algorithmes', sub:'Parcourir et transformer du texte',
+  lessons:[
+    { id:'l1', title:'Parcourir une chaîne', desc:'Compter des caractères', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Lettre par lettre', body:[
+        {p:'On parcourt une chaîne caractère par caractère avec une boucle et l’indice `[i]`, jusqu’à sa longueur.'},
+        {code:`#include <string.h>
+char mot[] = "banane";
+int n = 0;
+for (int i = 0; i < strlen(mot); i++) {
+    if (mot[i] == 'a') n++;   // compte les 'a'
+}
+printf("%d\\n", n);   // 3`},
+        {p:'Chaque `mot[i]` est un **caractère** que l’on peut comparer avec `==`.'}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Quelle fonction donne la longueur d’une chaîne ?',
+        options:['strlen','sizeof','length','count'], answer:0,
+        explain:'`strlen` (de `<string.h>`) renvoie le nombre de caractères.'},
+      {type:'fill', tag:'Complète', q:'Compare le caractère courant à la lettre « a ».',
+        template:`if (mot[i] ___ 'a') n++;`, blanks:['=='], bank:['==','=','!=','<'],
+        explain:'`==` teste l’égalité ; `=` serait une affectation.'},
+      {type:'code', tag:'À toi de coder', q:'Compte combien de fois « a » apparaît dans « banana » (attendu : 3).',
+        starter:`#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[] = "banana";\n    int c = 0;\n    for (int i = 0; i < strlen(s); i++) {\n        if (s[i] ___ 'a') c++;\n    }\n    printf("%d\\n", c);\n    return 0;\n}`,
+        expected:'3', hint:'Teste l’égalité avec ==.',
+        explain:'« banana » contient trois « a ».'}
+    ]},
+    { id:'l2', title:'Transformer du texte', desc:'Casse et arithmétique de caractères', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Les caractères sont des nombres', body:[
+        {p:'Un `char` est un **code** (ASCII). `\'A\'` vaut 65, `\'a\'` vaut 97. L’écart entre minuscule et majuscule est donc **32**.'},
+        {code:`char c = 'a';
+char maj = c - 32;   // 'A'
+printf("%c\\n", maj);
+
+// compter les voyelles
+char s[] = "ciel";
+int v = 0;
+for (int i = 0; i < strlen(s); i++)
+    if (s[i]=='a'||s[i]=='e'||s[i]=='i'||s[i]=='o'||s[i]=='u') v++;`}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Que vaut `\'a\' - \'A\'` ?',
+        options:['32','1','26','97'], answer:0,
+        explain:'Les minuscules sont 32 positions après les majuscules dans la table ASCII.'},
+      {type:'code', tag:'À toi de coder', q:'Compte les voyelles de « education » (attendu : 5).',
+        starter:`#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[] = "education";\n    int v = 0;\n    for (int i = 0; i < strlen(s); i++) {\n        char c = s[i];\n        if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u') v___;\n    }\n    printf("%d\\n", v);\n    return 0;\n}`,
+        expected:'5', hint:'Incrémente v de 1 : v++.',
+        explain:'e, u, a, i, o → 5 voyelles.'}
+    ]}
+  ]
+});
+
+COURSE.push({
+  id:'ch22', icon:'📊', title:'Algorithmes sur tableaux', sub:'Min, recherche, transformation',
+  lessons:[
+    { id:'l1', title:'Statistiques', desc:'Minimum, somme, moyenne', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Réduire un tableau', body:[
+        {p:'On calcule une valeur à partir d’un tableau en le parcourant. Pour le **minimum**, on garde le plus petit vu :'},
+        {code:`int t[4] = {7, 2, 9, 4};
+int mn = t[0];
+for (int i = 1; i < 4; i++)
+    if (t[i] < mn) mn = t[i];
+printf("%d\\n", mn);   // 2`}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Pourquoi initialiser `mn` avec `t[0]` ?',
+        options:['Pour partir d’une vraie valeur du tableau','Pour aller plus vite','C’est obligatoire','Pour éviter le 0'], answer:0,
+        explain:'On compare ensuite aux autres éléments à partir d’une valeur réelle.'},
+      {type:'code', tag:'À toi de coder', q:'Trouve le minimum de {7, 2, 9, 4} (attendu : 2).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int t[4] = {7, 2, 9, 4};\n    int mn = t[0];\n    for (int i = 1; i < 4; i++)\n        if (t[i] ___ mn) mn = t[i];\n    printf("%d\\n", mn);\n    return 0;\n}`,
+        expected:'2', hint:'Le minimum : on remplace si l’élément est plus petit (<).',
+        explain:'`t[i] < mn` garde la plus petite valeur, ici 2.'}
+    ]},
+    { id:'l2', title:'Compter & inverser', desc:'Occurrences et inversion', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Parcours utiles', body:[
+        {p:'Compter les éléments qui respectent une condition, ou inverser un tableau en échangeant les extrémités :'},
+        {code:`// compter les pairs
+int t[6] = {1,2,3,4,5,6};
+int c = 0;
+for (int i = 0; i < 6; i++)
+    if (t[i] % 2 == 0) c++;   // 3`}
+      ]},
+      {type:'order', tag:'Remets dans l’ordre', q:'Reconstitue l’échange de deux cases.',
+        lines:['int tmp = t[i];','t[i] = t[j];','t[j] = tmp;'],
+        explain:'On sauvegarde, on écrase, on restaure depuis la sauvegarde.'},
+      {type:'code', tag:'À toi de coder', q:'Compte les nombres pairs de {1,2,3,4,5,6} (attendu : 3).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int t[6] = {1,2,3,4,5,6};\n    int c = 0;\n    for (int i = 0; i < 6; i++)\n        if (t[i] % 2 ___ 0) c++;\n    printf("%d\\n", c);\n    return 0;\n}`,
+        expected:'3', hint:'Un nombre est pair si son reste modulo 2 vaut 0 (==).',
+        explain:'2, 4, 6 sont pairs → 3.'}
+    ]}
+  ]
+});
+
+COURSE.push({
+  id:'ch23', icon:'➗', title:'Maths en C', sub:'Puissance, PGCD, bases',
+  lessons:[
+    { id:'l1', title:'Calculs classiques', desc:'Puissance par multiplication', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Calculer une puissance', body:[
+        {p:'Sans fonction toute faite, on calcule `base^exposant` en multipliant en boucle :'},
+        {code:`int base = 2, exp = 10, r = 1;
+for (int i = 0; i < exp; i++)
+    r = r * base;
+printf("%d\\n", r);   // 1024`}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Par quelle valeur initialiser `r` pour une multiplication ?',
+        options:['1','0','base','exp'], answer:0,
+        explain:'L’élément neutre de la multiplication est 1 (0 donnerait toujours 0).'},
+      {type:'code', tag:'À toi de coder', q:'Calcule 2 puissance 10 (attendu : 1024).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int base = 2, exp = 10, r = 1;\n    for (int i = 0; i < exp; i++)\n        r ___ base;\n    printf("%d\\n", r);\n    return 0;\n}`,
+        expected:'1024', hint:'Multiplie r par base à chaque tour : r *= base.',
+        explain:'2 multiplié par lui-même 10 fois = 1024.'}
+    ]},
+    { id:'l2', title:'Bases & conversions', desc:'Hexadécimal et octal', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Afficher dans d’autres bases', body:[
+        {p:'`printf` sait afficher un entier en **hexadécimal** (`%x`) ou en **octal** (`%o`) :'},
+        {code:`int n = 255;
+printf("%d\\n", n);   // 255  (décimal)
+printf("%x\\n", n);   // ff   (hexadécimal)
+printf("%o\\n", n);   // 377  (octal)`}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Quel format affiche un nombre en hexadécimal ?',
+        options:['%x','%h','%d','%o'], answer:0,
+        explain:'`%x` affiche en base 16 ; `%o` en base 8.'},
+      {type:'code', tag:'À toi de coder', q:'Affiche 255 en hexadécimal (attendu : ff).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int n = 255;\n    printf("___\\n", n);\n    return 0;\n}`,
+        expected:'ff', hint:'Le format hexadécimal est %x.',
+        explain:'255 s’écrit « ff » en base 16.'}
+    ]}
+  ]
+});
+
+COURSE.push({
+  id:'ch24', icon:'🔤', title:'Caractères & ASCII', sub:'Codes et classification',
+  lessons:[
+    { id:'l1', title:'Le code des caractères', desc:'ASCII et conversions', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Chaque caractère a un numéro', body:[
+        {p:'Les caractères sont rangés dans la table **ASCII**. `\'0\'` vaut 48, `\'A\'` vaut 65, `\'a\'` vaut 97.'},
+        {code:`printf("%d\\n", 'A');     // 65
+printf("%c\\n", 66);      // B
+// convertir un chiffre-caractère en nombre :
+char ch = '7';
+int chiffre = ch - '0';  // 7`},
+        {p:'L’astuce `ch - \'0\'` transforme le **caractère** d’un chiffre en sa **valeur** numérique.'}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Que vaut le code ASCII de `\'A\'` ?',
+        options:['65','97','48','1'], answer:0,
+        explain:'`\'A\'` = 65, `\'a\'` = 97.'},
+      {type:'fill', tag:'Complète', q:'Convertis le caractère-chiffre `ch` en nombre.',
+        template:`int n = ch - ___;`, blanks:["'0'"], bank:["'0'",'0','48','"0"'],
+        explain:'Soustraire `\'0\'` (48) donne la valeur du chiffre.'},
+      {type:'code', tag:'À toi de coder', q:'Affiche le code ASCII de la lettre Z (attendu : 90).',
+        starter:`#include <stdio.h>\n\nint main() {\n    printf("%d\\n", ___);\n    return 0;\n}`,
+        expected:'90', hint:'Mets le caractère \'Z\' (entre apostrophes) comme argument.',
+        explain:'`\'Z\'` vaut 90 dans la table ASCII.'}
+    ]}
+  ]
+});
+
 /* =========================================================================
    Cours Bash (même principe que le C)
    ========================================================================= */
@@ -2516,6 +2760,92 @@ done
     ]}
   ]
 });
+BASH_COURSE.push({
+  id:'bsh7', icon:'🔀', title:'Le case', sub:'Choisir parmi plusieurs cas',
+  lessons:[
+    { id:'l1', title:'case ... esac', desc:'Le « switch » du Bash', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Aiguiller selon une valeur', body:[
+        {p:'`case` compare une variable à plusieurs motifs — plus lisible qu’une cascade de `if` :'},
+        {code:'fruit="pomme"\ncase $fruit in\n  pomme) echo "rouge" ;;\n  banane) echo "jaune" ;;\n  *) echo "inconnu" ;;\nesac'},
+        {ul:[
+          'Chaque cas se termine par `;;`',
+          '`*)` est le cas par défaut (motif joker)',
+          '`a|b)` regroupe plusieurs valeurs, et `*.sh)` accepte les motifs',
+          'Le bloc se ferme par `esac` (case à l’envers)'
+        ]}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Par quoi se termine un bloc `case` ?',
+        options:['esac','fi','done','end'], answer:0,
+        explain:'`esac` = « case » écrit à l’envers.'},
+      {type:'choice', tag:'Quiz', q:'Que sépare les différents cas ?',
+        options:[';;','break','fi',':'], answer:0,
+        explain:'Chaque branche se termine par `;;`.'},
+      {type:'fill', tag:'Complète', q:'Ajoute le cas par défaut.',
+        template:'case $x in\n  1) echo "un" ;;\n  ___) echo "autre" ;;\nesac', blanks:['*'], bank:['*','default','else','?'],
+        explain:'Le motif `*` capture toutes les valeurs non listées.'},
+      {type:'code', tag:'À toi de coder', q:'Pour n=2, affiche « Deux ».',
+        starter:'n=2\ncase $n in\n  1) echo "Un" ;;\n  2) echo "___" ;;\n  *) echo "Autre" ;;\nesac',
+        expected:'Deux', hint:'Complète le cas du 2.',
+        explain:'Le motif `2)` correspond, on affiche « Deux ».'}
+    ]}
+  ]
+});
+BASH_COURSE.push({
+  id:'bsh8', icon:'📚', title:'Les tableaux', sub:'Listes de valeurs',
+  lessons:[
+    { id:'l1', title:'Créer et lire', desc:'Déclaration, accès, taille', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Stocker plusieurs valeurs', body:[
+        {p:'Un tableau Bash se crée avec des **parenthèses** ; on accède aux cases par leur indice (à partir de 0) :'},
+        {code:'fruits=(pomme poire kiwi)\necho ${fruits[0]}     # pomme\necho ${fruits[2]}     # kiwi\necho ${#fruits[@]}    # 3   (la taille)\necho ${fruits[@]}     # pomme poire kiwi'},
+        {p:'`${#tab[@]}` donne le **nombre d’éléments**, et `${tab[@]}` les liste tous.'}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Quel est l’indice du premier élément d’un tableau Bash ?',
+        options:['0','1','-1','aucun'], answer:0,
+        explain:'Comme en C, les tableaux commencent à l’indice 0.'},
+      {type:'fill', tag:'Complète', q:'Affiche le nombre d’éléments du tableau.',
+        template:'echo ${___fruits[@]}', blanks:['#'], bank:['#','@','*','len'],
+        explain:'`${#tab[@]}` renvoie la taille du tableau.'},
+      {type:'code', tag:'À toi de coder', q:'Calcule la somme des éléments (attendu : 60).',
+        starter:'arr=(10 20 30)\ns=0\nfor x in ${arr[@]}; do\n  s=$((s ___ x))\ndone\necho $s',
+        expected:'60', hint:'Additionne x à s à chaque tour.',
+        explain:'10 + 20 + 30 = 60.'}
+    ]},
+    { id:'l2', title:'Parcourir avec indices', desc:'Boucle for et indices', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Boucler sur les indices', body:[
+        {p:'On peut parcourir un tableau par ses indices grâce à sa taille `${#tab[@]}` :'},
+        {code:'arr=(a b c)\nfor (( i=0; i<${#arr[@]}; i++ )); do\n  echo ${arr[i]}\ndone'}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Que renvoie `${#arr[@]}` ?',
+        options:['la taille du tableau','le premier élément','le dernier indice','le tableau entier'], answer:0,
+        explain:'C’est le nombre d’éléments, parfait comme borne de boucle.'},
+      {type:'code', tag:'À toi de coder', q:'Affiche chaque élément du tableau (a, b, c sur 3 lignes).',
+        starter:'arr=(a b c)\nfor (( i=0; i<${#arr[@]}; i++ )); do\n  echo ${arr[___]}\ndone',
+        expected:'a\nb\nc', hint:'Utilise l’indice de boucle i.',
+        explain:'`${arr[i]}` accède à l’élément courant.'}
+    ]}
+  ]
+});
+BASH_COURSE.push({
+  id:'bsh9', icon:'✂️', title:'Chaînes & texte', sub:'Longueur, mots, comparaison',
+  lessons:[
+    { id:'l1', title:'Manipuler du texte', desc:'Longueur et découpage en mots', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Travailler le texte', body:[
+        {p:'`${#mot}` donne la **longueur** d’une chaîne. Et une boucle `for` découpe une phrase en **mots** (séparés par des espaces) :'},
+        {code:'mot="bonjour"\necho ${#mot}          # 7\n\nphrase="le bash est cool"\nfor m in $phrase; do\n  echo $m\ndone'}
+      ]},
+      {type:'choice', tag:'Quiz', q:'Que renvoie `${#mot}` ?',
+        options:['la longueur de la chaîne','le premier caractère','le mot en majuscules','le nombre de mots'], answer:0,
+        explain:'`${#var}` est le nombre de caractères de la variable.'},
+      {type:'fill', tag:'Complète', q:'Affiche la longueur de `mot`.',
+        template:'echo ${___mot}', blanks:['#'], bank:['#','len','@','$'],
+        explain:'`${#mot}` renvoie la longueur.'},
+      {type:'code', tag:'À toi de coder', q:'Compte le nombre de mots de « un deux trois » (attendu : 3).',
+        starter:'phrase="un deux trois"\nn=0\nfor mot in $phrase; do\n  n=$((n ___ 1))\ndone\necho $n',
+        expected:'3', hint:'Ajoute 1 à n à chaque mot.',
+        explain:'La phrase contient 3 mots séparés par des espaces.'}
+    ]}
+  ]
+});
 
 /* =========================================================================
    Défis de code (problèmes à résoudre)
@@ -2617,7 +2947,25 @@ const C_CHALLENGES = [
     starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Compte les premiers <= n\n\n    return 0;\n}`,
     tests:[{in:'10',out:'4'},{in:'2',out:'1'},{in:'20',out:'8'},{in:'1',out:'0'},{in:'30',out:'10'}],
     hint:'Deux boucles imbriquées : pour chaque k de 2 à n, teste s’il est premier.',
-    solution:`int main(){\n    int n; scanf("%d",&n);\n    int c=0;\n    for(int k=2;k<=n;k++){\n        int p=1;\n        for(int i=2;i<k;i++) if(k%i==0) p=0;\n        if(p) c++;\n    }\n    printf("%d\\n", c); return 0;\n}` }
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    int c=0;\n    for(int k=2;k<=n;k++){\n        int p=1;\n        for(int i=2;i<k;i++) if(k%i==0) p=0;\n        if(p) c++;\n    }\n    printf("%d\\n", c); return 0;\n}` },
+  { id:'cpow', title:'Puissance', diff:'Moyen', xp:25,
+    desc:'Lis **deux entiers** `a` et `b` et affiche **a^b** (a puissance b), sans fonction toute faite.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    // Affiche a puissance b\n\n    return 0;\n}`,
+    tests:[{in:'2 10',out:'1024'},{in:'3 3',out:'27'},{in:'5 0',out:'1'},{in:'7 2',out:'49'}],
+    hint:'Initialise `r = 1` et multiplie par `a`, `b` fois.',
+    solution:`int main(){\n    int a,b; scanf("%d %d",&a,&b);\n    int r=1;\n    for(int i=0;i<b;i++) r*=a;\n    printf("%d\\n", r); return 0;\n}` },
+  { id:'cvoyelles', title:'Compter les voyelles', diff:'Moyen', xp:25,
+    desc:'Lis un **mot** (sans espace) et affiche son **nombre de voyelles** (a, e, i, o, u).',
+    starter:`#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char mot[100];\n    scanf("%s", mot);\n    // Compte les voyelles\n\n    return 0;\n}`,
+    tests:[{in:'education',out:'5'},{in:'ciel',out:'2'},{in:'xyz',out:'0'},{in:'aeiou',out:'5'}],
+    hint:'Parcours chaque caractère et teste s’il fait partie de aeiou.',
+    solution:`int main(){\n    char s[100]; scanf("%s", s);\n    int v=0;\n    for(int i=0;i<(int)strlen(s);i++){\n        char c=s[i];\n        if(c=='a'||c=='e'||c=='i'||c=='o'||c=='u') v++;\n    }\n    printf("%d\\n", v); return 0;\n}` },
+  { id:'cmaxn', title:'Maximum de N nombres', diff:'Difficile', xp:40,
+    desc:'Lis un entier `n`, puis `n` entiers, et affiche le **plus grand**.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Lis n nombres et affiche le maximum\n\n    return 0;\n}`,
+    tests:[{in:'3 5 2 9',out:'9'},{in:'1 42',out:'42'},{in:'4 -1 -5 -3 -2',out:'-1'},{in:'5 3 3 3 3 3',out:'3'}],
+    hint:'Lis le premier comme max initial, puis compare les suivants.',
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    int mx=-1000000;\n    for(int i=0;i<n;i++){ int x; scanf("%d",&x); if(x>mx) mx=x; }\n    printf("%d\\n", mx); return 0;\n}` }
 ];
 
 const BASH_CHALLENGES = [
@@ -2668,7 +3016,25 @@ const BASH_CHALLENGES = [
     starter:`read n\n# Affiche fib(n)\n`,
     tests:[{in:'10',out:'55'},{in:'0',out:'0'},{in:'1',out:'1'},{in:'15',out:'610'}],
     hint:'Garde a=0, b=1 et fais avancer la suite n fois.',
-    solution:`read n\na=0\nb=1\nfor (( i=0; i<n; i++ )); do\n  t=$((a + b))\n  a=$b\n  b=$t\ndone\necho $a` }
+    solution:`read n\na=0\nb=1\nfor (( i=0; i<n; i++ )); do\n  t=$((a + b))\n  a=$b\n  b=$t\ndone\necho $a` },
+  { id:'bmots', title:'Compter les mots', diff:'Facile', xp:15,
+    desc:'Lis une ligne de texte et affiche son **nombre de mots**.',
+    starter:`read ligne\n# Compte les mots de $ligne\n`,
+    tests:[{in:'un deux trois',out:'3'},{in:'bonjour',out:'1'},{in:'a b c d e',out:'5'}],
+    hint:'`for mot in $ligne` parcourt chaque mot.',
+    solution:`read ligne\nn=0\nfor mot in $ligne; do\n  n=$((n + 1))\ndone\necho $n` },
+  { id:'btriangle', title:'Triangle d’étoiles', diff:'Moyen', xp:25,
+    desc:'Lis un entier `n` et affiche un **triangle** : la ligne i contient i étoiles `*`.',
+    starter:`read n\n# Affiche le triangle\n`,
+    tests:[{in:'3',out:'*\n**\n***'},{in:'1',out:'*'},{in:'5',out:'*\n**\n***\n****\n*****'}],
+    hint:'Une boucle externe pour les lignes, une interne (ou une concaténation) pour les étoiles.',
+    solution:`read n\nfor (( i=1; i<=n; i++ )); do\n  ligne=""\n  for (( j=1; j<=i; j++ )); do\n    ligne="$ligne*"\n  done\n  echo "$ligne"\ndone` },
+  { id:'bmention', title:'Mention au bac', diff:'Moyen', xp:25,
+    desc:'Lis une note `n` (sur 20) et affiche : `Tres bien` (≥16), `Bien` (≥14), `Passable` (≥10), sinon `Insuffisant`.',
+    starter:`read n\n# Affiche la mention\n`,
+    tests:[{in:'15',out:'Bien'},{in:'16',out:'Tres bien'},{in:'8',out:'Insuffisant'},{in:'12',out:'Passable'},{in:'10',out:'Passable'}],
+    hint:'Une cascade `if / elif` avec `(( ))`.',
+    solution:`read n\nif (( n >= 16 )); then echo "Tres bien"\nelif (( n >= 14 )); then echo "Bien"\nelif (( n >= 10 )); then echo "Passable"\nelse echo "Insuffisant"\nfi` }
 ];
 
 /* tracks actifs (langage courant) */
@@ -2683,7 +3049,30 @@ const $ = id => document.getElementById(id);
 
 /* ---------- état persistant ---------- */
 const SKEY='codec_state_v1';
-function defaultState(){ return {xp:0, streak:0, lastDay:null, completed:{}, badges:{}, flags:{}, solved:{}, code:{}}; }
+function defaultState(){ return {xp:0, streak:0, lastDay:null, completed:{}, badges:{}, flags:{}, solved:{}, code:{}, daily:{day:null,lessons:0,xp:0}}; }
+const DAILY_GOAL=3;
+function ensureDaily(){ if(!S.daily || S.daily.day!==todayStr()){ S.daily={day:todayStr(), lessons:0, xp:0}; } }
+function beep(ok){
+  if(S.flags.sound===false) return;
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ const ac=new AC(); const o=ac.createOscillator(), g=ac.createGain(); o.connect(g); g.connect(ac.destination); o.type='sine'; o.frequency.value=ok?660:180; g.gain.value=0.05; o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+0.25); o.stop(ac.currentTime+0.27); } }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(ok?18:[35,25,35]); }catch(e){}
+}
+/* ---------- éditeur de code (coloration live) ---------- */
+function editorHTML(id, extra){ return '<div class="ce '+(extra||'')+'"><pre class="ce-hl" id="'+id+'-hl" aria-hidden="true"><code></code></pre><textarea class="code ce-ta" id="'+id+'" spellcheck="false" aria-label="Éditeur de code"></textarea></div>'; }
+function setEditorValue(id, val){ const ta=$(id); if(!ta)return; ta.value=val; const hlc=$(id+'-hl'); if(hlc) hlc.firstChild.innerHTML=hl(val)+'\n'; }
+function wireEditor(id){
+  const ta=$(id), pre=$(id+'-hl'); if(!ta||!pre) return; const hlc=pre.firstChild;
+  const upd=()=>{ hlc.innerHTML=hl(ta.value)+'\n'; };
+  ta.addEventListener('input', upd);
+  ta.addEventListener('scroll', ()=>{ pre.scrollTop=ta.scrollTop; pre.scrollLeft=ta.scrollLeft; });
+  ta.addEventListener('keydown', e=>{
+    if(e.key==='Tab'){ e.preventDefault(); insAt(ta,'    '); }
+    else if(e.key==='Enter'){ const v=ta.value, p=ta.selectionStart; const ls=v.lastIndexOf('\n',p-1)+1; const line=v.slice(ls,p); const ind=(line.match(/^[ \t]*/)||[''])[0]; const ex=/[\{\(]\s*$/.test(line)?'    ':''; e.preventDefault(); insAt(ta,'\n'+ind+ex); }
+    setTimeout(upd,0);
+  });
+  upd();
+}
+function insAt(ta, text){ const s=ta.selectionStart, e=ta.selectionEnd, v=ta.value; ta.value=v.slice(0,s)+text+v.slice(e); ta.selectionStart=ta.selectionEnd=s+text.length; }
 let S = loadState();
 function migrateState(s){
   const pfx=(o)=>{ const r={}; for(const k in (o||{})) r[k.indexOf(':')>=0?k:'c:'+k]=o[k]; return r; };
@@ -2807,6 +3196,11 @@ function renderPath(){
     hero.className='hero-card done'; hero.innerHTML='<div class="hero-t">🎉 Cours terminé !</div><div class="hero-d">Tu as fini tous les chapitres. Rejoue ceux que tu veux réviser.</div>';
     root.appendChild(hero);
   }
+  ensureDaily();
+  const gl=Math.min(S.daily.lessons, DAILY_GOAL), pct=Math.round(gl/DAILY_GOAL*100);
+  const gc=document.createElement('div'); gc.className='goal-card'+(gl>=DAILY_GOAL?' done':'');
+  gc.innerHTML='<div class="goal-ring" style="--p:'+pct+'%"><span>'+(gl>=DAILY_GOAL?'🎯':'🔥')+'</span></div><div class="goal-info"><div class="gt">Objectif du jour</div><div class="gd">'+(gl>=DAILY_GOAL?('Atteint ! '+S.daily.lessons+' leçons aujourd’hui 🎉'):(gl+' / '+DAILY_GOAL+' leçons · +'+S.daily.xp+' XP aujourd’hui'))+'</div></div>';
+  root.appendChild(gc);
   let foundCurrent=false;
   COURSE.forEach((ch,ci)=>{
     const col=UNIT_COLORS[ci%UNIT_COLORS.length];
@@ -2840,13 +3234,15 @@ function renderProfile(){
   $('p-badgecount').textContent='('+got+'/'+BADGES.length+')';
   const g=$('badges'); g.innerHTML='';
   BADGES.forEach(b=>{ const on=!!S.badges[b.id]; const d=document.createElement('div'); d.className='badge-c '+(on?'unlocked':'locked'); d.innerHTML='<span class="bi">'+(on?b.icon:'🔒')+'</span><div class="bn">'+esc(b.name)+'</div>'; g.appendChild(d); });
+  updateSoundBtn();
 }
+function updateSoundBtn(){ const b=$('p-sound'); if(b) b.textContent = (S.flags.sound===false)?'🔇 Sons : coupés':'🔊 Sons : activés'; }
 
 /* ---------- moteur de leçon ---------- */
 let L=null;
 function openLesson(ci,li){ const ch=COURSE[ci], less=ch.lessons[li]; L={ch,less,stepIdx:0,hearts:5,mistakes:0,gained:0,phase:'answer'}; curHearts=5; renderTopbar(); $('lesson').classList.add('active'); renderStep(); }
 function closeLesson(){ $('lesson').classList.remove('active'); curHearts=5; L=null; renderTopbar(); renderLevelCard(); renderPath(); renderProfile(); }
-function addXP(n){ S.xp+=n; if(L)L.gained+=n; save(); renderTopbar(); renderLevelCard(); }
+function addXP(n){ ensureDaily(); S.xp+=n; S.daily.xp+=n; if(L)L.gained+=n; save(); renderTopbar(); renderLevelCard(); }
 
 function renderStep(){
   const step=L.less.steps[L.stepIdx]; L.phase='answer'; L.selected=null; L.fills=null; L.order=null;
@@ -2907,13 +3303,13 @@ function renderOrder(step){
 }
 /* code exercise */
 function renderCodeEx(step){
-  return '<div class="editor-wrap"><div class="editor-top"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="fname">exercice.c</span></div><textarea class="code" id="ex-code" spellcheck="false"></textarea></div>'+
+  return '<div class="editor-wrap"><div class="editor-top"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="fname">'+(LANG==='bash'?'exercice.sh':'exercice.c')+'</span></div>'+editorHTML('ex-code','ce-short')+'</div>'+
     '<button class="btn ghost sm" id="ex-run" style="margin-bottom:12px">▶ Exécuter pour tester</button>'+
     '<div class="console"><div class="ctop"><span>Sortie</span><span id="ex-status">—</span></div><pre id="ex-out"></pre></div>'+
     (step.hint?'<div class="hint">💡 '+fmt(step.hint)+'</div>':'');
 }
 function setupCodeEx(step){
-  $('ex-code').value=step.starter;
+  wireEditor('ex-code'); setEditorValue('ex-code', step.starter);
   $('ex-run').onclick=()=>{ const r=RUNTIME.run($('ex-code').value,''); $('ex-out').innerHTML=r.error?'<span class="err">⚠ '+esc(r.error)+'</span>':esc(r.output||'(aucune sortie)'); $('ex-status').textContent=r.error?'erreur':'ok'; };
 }
 function refreshVerify(){ const step=L.less.steps[L.stepIdx]; const btn=$('l-verify'); if(!btn)return; let ready=true; if(step.type==='choice') ready=L.selected!=null; else if(step.type==='fill') ready=L.fills&&L.fills.every(f=>f!==null); btn.disabled=!ready; }
@@ -2947,7 +3343,7 @@ function showFeedback(ok, explain, correct){
 }
 function doVerify(){
   if(!L) return; const step=L.less.steps[L.stepIdx]; if(!step || L.phase==='done') return;
-  const res=checkCurrent(step); L.phase='done'; lockInputs(step);
+  const res=checkCurrent(step); L.phase='done'; lockInputs(step); beep(res.ok);
   const foot=$('l-foot');
   if(res.ok){
     addXP(10); toast('+10 XP','💎');
@@ -2974,16 +3370,18 @@ function updateStreak(){ const t=todayStr(); if(S.lastDay===t)return; if(S.lastD
 
 function finishLesson(){
   const key=dkey(L.ch.id,L.less.id); const firstTime=!S.completed[key];
-  if(firstTime){ S.completed[key]=true; addXP(20); L.gained+=0; }
+  if(firstTime){ ensureDaily(); S.daily.lessons+=1; S.completed[key]=true; addXP(20); L.gained+=0; }
   if(L.mistakes===0) S.flags.perfect=true;
   updateStreak(); save();
   $('l-prog').style.width='100%';
   const newBadges=checkBadges();
+  const chapDoneNow=L.ch.lessons.every(l=>S.completed[dkey(L.ch.id,l.id)]);
+  const goalHit = S.daily.lessons===DAILY_GOAL;
   $('finish').classList.add('active');
   confettiBurst();
-  $('f-trophy').textContent=L.mistakes===0?'🏆':'🎉';
-  $('f-title').textContent=L.mistakes===0?'Parfait !':'Leçon terminée !';
-  $('f-sub').textContent=L.mistakes===0?'Aucune erreur, impressionnant !':'Continue sur ta lancée.';
+  $('f-trophy').textContent= chapDoneNow?'🎓':(L.mistakes===0?'🏆':'🎉');
+  $('f-title').textContent= chapDoneNow?'Chapitre terminé !':(L.mistakes===0?'Parfait !':'Leçon terminée !');
+  $('f-sub').textContent= chapDoneNow?('« '+L.ch.title+' » — chapitre bouclé, bravo !'):(goalHit?'🎯 Objectif du jour atteint !':(L.mistakes===0?'Aucune erreur, impressionnant !':'Continue sur ta lancée.'));
   $('f-xp').textContent='+'+L.gained;
   $('f-streak').textContent='🔥 '+S.streak;
   $('f-cont').onclick=()=>{ $('finish').classList.remove('active'); closeLesson(); if(newBadges.length){ newBadges.forEach(b=>toast('Succès : '+b.name, b.icon)); } };
@@ -3025,11 +3423,13 @@ function renderSandbox(){
   $('sb-sub').textContent = LANG==='bash'
     ? 'Écris ton propre script Bash et exécute-le. Gère echo, variables, $(( )), if, for, while et fonctions.'
     : 'Écris ton propre code C et exécute-le. Gère printf, variables, opérateurs, conditions, boucles et fonctions.';
+  if(!$('sb-code').dataset.wired){ wireEditor('sb-code'); $('sb-code').dataset.wired='1'; }
   const ex=$('sb-examples'); ex.innerHTML='';
-  EX.forEach(e=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=e.name; c.onclick=()=>{ $('sb-code').value=e.code; $('sb-out').textContent=''; $('sb-status').textContent='prêt'; }; ex.appendChild(c); });
-  $('sb-code').value=EX[0].code;
-  $('sb-run').onclick=()=>{ const r=RUNTIME.run($('sb-code').value,''); $('sb-out').innerHTML=r.error?'<span class="err">⚠ '+esc(r.error)+'</span>':esc(r.output||'(aucune sortie)'); $('sb-status').textContent=r.error?'erreur':'exécuté'; if(!S.flags.sandbox){ S.flags.sandbox=true; const nb=checkBadges(); save(); nb.forEach(b=>toast('Succès : '+b.name,b.icon)); } };
-  $('sb-clear').onclick=()=>{ $('sb-code').value=''; $('sb-out').textContent=''; $('sb-status').textContent='prêt'; };
+  EX.forEach(e=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=e.name; c.onclick=()=>{ setEditorValue('sb-code', e.code); $('sb-out').textContent=''; $('sb-status').textContent='prêt'; }; ex.appendChild(c); });
+  setEditorValue('sb-code', EX[0].code);
+  $('sb-stdin').placeholder = LANG==='bash'?'ex : 3 4 (lu par read)':'ex : 3 4 (lu par scanf)';
+  $('sb-run').onclick=()=>{ const r=RUNTIME.run($('sb-code').value, $('sb-stdin').value||''); $('sb-out').innerHTML=r.error?'<span class="err">⚠ '+esc(r.error)+'</span>':esc(r.output||'(aucune sortie)'); $('sb-status').textContent=r.error?'erreur':'exécuté'; if(!S.flags.sandbox){ S.flags.sandbox=true; const nb=checkBadges(); save(); nb.forEach(b=>toast('Succès : '+b.name,b.icon)); } };
+  $('sb-clear').onclick=()=>{ setEditorValue('sb-code',''); $('sb-out').textContent=''; $('sb-status').textContent='prêt'; };
 }
 
 /* ---------- mode Défis ---------- */
@@ -3067,9 +3467,10 @@ function openChallenge(id){
   c.tests.slice(0,2).forEach(t=>{ ex+='<div class="ex-row"><div class="ex-cell"><span class="ek">Entrée</span><span class="ev">'+esc(t.in||'(aucune)')+'</span></div><div class="ex-cell"><span class="ek">Sortie</span><span class="ev">'+esc(t.out)+'</span></div></div>'; });
   ex+='</div>';
   $('c-body').innerHTML='<div class="chal-statement">'+fmt(c.desc)+'</div>'+ex+
-    '<div class="editor-wrap"><div class="editor-top"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="fname">'+(LANG==='bash'?'solution.sh':'solution.c')+'</span></div><textarea class="code" id="c-code" spellcheck="false"></textarea></div>'+
+    '<div class="editor-wrap"><div class="editor-top"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="fname">'+(LANG==='bash'?'solution.sh':'solution.c')+'</span></div>'+editorHTML('c-code','ce-short')+'</div>'+
     '<button class="link-btn" id="c-hintbtn">💡 Voir un indice</button><div id="c-hint"></div><div id="c-results"></div>';
-  $('c-code').value = (S.code && S.code[skey(id)]) ? S.code[skey(id)] : c.starter;
+  wireEditor('c-code');
+  setEditorValue('c-code', (S.code && S.code[skey(id)]) ? S.code[skey(id)] : c.starter);
   $('c-hintbtn').onclick=()=>{ const h=$('c-hint'); h.innerHTML = h.innerHTML ? '' : '<div class="chal-hint">'+fmt(c.hint)+'</div>'; };
   $('c-body').scrollTop=0;
   setChalRunFoot();
@@ -3081,7 +3482,7 @@ function runChallengeTests(){
   const c=curChal; if(!c) return; const code=$('c-code').value;
   if(!S.code)S.code={}; S.code[skey(c.id)]=code; save();
   const results=c.tests.map(t=>{ const r=RUNTIME.run(code, t.in||''); return {t, ok: !r.error && challNorm(r.output||'')===challNorm(t.out), got:r.output||'', err:r.error}; });
-  const allPass=results.every(r=>r.ok); const passed=results.filter(r=>r.ok).length;
+  const allPass=results.every(r=>r.ok); const passed=results.filter(r=>r.ok).length; beep(allPass);
   const res=$('c-results'); res.innerHTML='<div style="font-weight:900;font-size:13px;margin:4px 0 9px">Résultats : '+passed+'/'+results.length+'</div>';
   results.forEach((r,i)=>{
     const div=document.createElement('div'); div.className='test-result '+(r.ok?'pass':'fail');
@@ -3109,7 +3510,11 @@ function runChallengeTests(){
 }
 
 /* ---------- reset ---------- */
-$('p-reset').onclick=()=>{ if(confirm('Réinitialiser toute ta progression ? Cette action est irréversible.')){ S=defaultState(); save(); renderTopbar(); renderLevelCard(); renderPath(); renderProfile(); toast('Progression réinitialisée','🔄'); } };
+$('p-reset').onclick=()=>{ if(confirm('Réinitialiser toute ta progression (C et Bash) ? Cette action est irréversible.')){ S=defaultState(); save(); renderTopbar(); renderLevelCard(); renderPath(); renderProfile(); renderChallenges(); toast('Progression réinitialisée','🔄'); } };
+$('p-sound').onclick=()=>{ S.flags.sound=(S.flags.sound===false); save(); updateSoundBtn(); if(S.flags.sound) beep(true); };
+$('p-export').onclick=()=>{ try{ const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='codec-progression.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); toast('Progression exportée','⬇️'); }catch(e){ toast('Export impossible','⚠️'); } };
+$('p-import').onclick=()=>$('p-importfile').click();
+$('p-importfile').onchange=(e)=>{ const f=e.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=()=>{ try{ const dd=JSON.parse(rd.result); if(dd&&typeof dd==='object'){ S=migrateState(Object.assign(defaultState(), dd)); save(); renderTopbar(); renderLevelCard(); renderPath(); renderProfile(); renderChallenges(); toast('Progression importée ✓','⬆️'); } else toast('Fichier invalide','⚠️'); }catch(err){ toast('Fichier invalide','⚠️'); } e.target.value=''; }; rd.readAsText(f); };
 
 /* ---------- sélecteur de langage ---------- */
 function setLang(lang){
@@ -3129,6 +3534,21 @@ document.querySelectorAll('.lt-btn').forEach(b=>{ b.onclick=()=>setLang(b.datase
 /* ---------- démarrage ---------- */
 try{ const sl=localStorage.getItem('codec_lang'); if(sl==='bash'){ LANG='c'; setLang('bash'); } }catch(e){}
 renderTopbar(); renderLevelCard(); renderPath(); renderProfile(); renderSandbox();
+/* ---------- PWA (service worker, uniquement si hébergé) ---------- */
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+
+/* ---------- installation PWA (bannière à la 1re ouverture) ---------- */
+let deferredPrompt=null;
+function isStandalone(){ try{ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true; }catch(e){ return false; } }
+function isiOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent||''); }
+function installDismissed(){ try{ return localStorage.getItem('codec_install_dismissed')==='1'; }catch(e){ return false; } }
+function showInstall(mode){ if(isStandalone()||installDismissed()) return; const b=$('install-banner'); if(!b) return; if(mode==='ios'){ $('ib-sub').textContent='Appuie sur Partager ⬆️ puis « Sur l’écran d’accueil »'; $('ib-action').style.display='none'; } b.classList.add('show'); }
+function hideInstall(remember){ const b=$('install-banner'); if(b)b.classList.remove('show'); if(remember){ try{ localStorage.setItem('codec_install_dismissed','1'); }catch(e){} } }
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; showInstall('android'); });
+window.addEventListener('appinstalled', ()=>{ hideInstall(true); deferredPrompt=null; toast('App installée 🎉','📲'); });
+$('ib-close').onclick=()=>hideInstall(true);
+$('ib-action').onclick=async ()=>{ if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch(e){} deferredPrompt=null; hideInstall(true); } else { hideInstall(false); } };
+if(isiOS() && !isStandalone()){ setTimeout(()=>showInstall('ios'), 1400); }
 </script>
 </body>
 </html>
