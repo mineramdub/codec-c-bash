@@ -1153,7 +1153,7 @@ const BashRuntime = (function(){
     function captureOutput(cmd){ const start=out.length, saved=outLen; runSimple(cmd); const cap=out.splice(start).join(''); outLen=saved; return cap; }
     function expandDollar(str,i){ const n=str.length; let j=i+1;
       if(str[j]==='('){
-        if(str[j+1]==='('){ let k=j+2,depth=1,s=''; while(k<n&&depth>0){ if(str[k]==='(')depth++; else if(str[k]===')'){depth--; if(depth===0)break;} s+=str[k]; k++; } k++; if(str[k]===')')k++; return [String(arithExec(s)), k]; }
+        if(str[j+1]==='('){ let k=j+2,depth=1,s=''; while(k<n&&depth>0){ if(str[k]==='(')depth++; else if(str[k]===')'){depth--; if(depth===0)break;} s+=str[k]; k++; } k++; if(str[k]===')')k++; return [String(arithExec(expandValue(s))), k]; }
         let k=j+1,depth=1,s=''; while(k<n&&depth>0){ if(str[k]==='(')depth++; else if(str[k]===')'){depth--; if(depth===0)break;} s+=str[k]; k++; } k++; return [captureOutput(s).replace(/\n+$/,''), k];
       }
       if(str[j]==='{'){ let k=j+1,name=''; while(k<n&&str[k]!=='}'){name+=str[k];k++;} k++; let mm;
@@ -1381,6 +1381,15 @@ int main() {
         expected:'Ligne 1\nLigne 2',
         hint:'Ajoute printf("Ligne 2\\n"); sous le premier.',
         explain:'Deux `printf` successifs affichent deux lignes.'}
+    ]},
+    { id:'l3', title:'Entraînement : afficher', desc:'printf sous toutes ses formes', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Maîtriser printf', body:[
+        {p:'`printf` affiche du texte ; `\\n` saute une ligne, `\\t` insère une **tabulation**, et chaque `%d` / `%f` / `%c` est remplacé par une valeur, dans l’ordre.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que produit `\\t` dans une chaîne ?', options:['Une tabulation','Un retour à la ligne','Un espace','Rien'], answer:0, explain:'`\\t` insère une tabulation horizontale.'},
+      {type:'choice', tag:'Moyen', q:'Qu’affiche `printf("%d", 3 + 4)` ?', options:['7','3 + 4','34','%d'], answer:0, explain:'L’expression `3 + 4` est calculée puis affichée : 7.'},
+      {type:'code', tag:'Moyen', q:'Affiche : x = 5 (en utilisant la variable x).', starter:`#include <stdio.h>\n\nint main() {\n    int x = 5;\n    printf("x = %d\\n", ___);\n    return 0;\n}`, expected:'x = 5', hint:'Passe x comme argument du printf.', explain:'`%d` est remplacé par la valeur de x.'},
+      {type:'code', tag:'Difficile', q:'Affiche : 2 + 3 = 5 (en le calculant).', starter:`#include <stdio.h>\n\nint main() {\n    printf("2 + 3 = %d\\n", 2 ___ 3);\n    return 0;\n}`, expected:'2 + 3 = 5', hint:'Additionne 2 et 3.', explain:'`2 + 3` vaut 5.'}
     ]}
   ]
 });
@@ -1477,6 +1486,23 @@ printf("%c a %d ans et mesure %.2f m\\n", init, age, taille);
         expected:'Prix : 9.99 euros',
         hint:'Utilise %.2f pour deux décimales.',
         explain:'`%.2f` affiche 9.99 avec exactement deux décimales.'}
+    ]},
+    { id:'l4', title:'Entraînement : variables', desc:'Du facile au plus costaud', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'On révise les variables', body:[
+        {p:'Rappel express : on **déclare** avec un type (`int`, `double`, `char`), on **affecte** avec `=`, et on **affiche** avec le bon marqueur (`%d`, `%f`, `%c`).'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Lequel est un **nom de variable** valide en C ?',
+        options:['age','2age','mon age','age!'], answer:0,
+        explain:'Un identifiant commence par une lettre (ou _) et ne contient ni espace ni symbole.'},
+      {type:'fill', tag:'Moyen', q:'Termine l’échange de a et b à l’aide de tmp.',
+        template:'int a = 1, b = 2, tmp;\ntmp = a;\na = b;\nb = ___;', blanks:['tmp'], bank:['tmp','a','b','0'],
+        explain:'`b = tmp;` récupère l’ancienne valeur de a, sauvegardée dans tmp.'},
+      {type:'code', tag:'Moyen', q:'Affiche l’aire d’un rectangle 5 × 3 (attendu : 15).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int L = 5, l = 3;\n    printf("%d\\n", ___);\n    return 0;\n}`,
+        expected:'15', hint:'L’aire = longueur × largeur.', explain:'`L * l` vaut 15.'},
+      {type:'code', tag:'Difficile', q:'Convertis 25°C en Fahrenheit (C×9/5+32 → attendu : 77).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int c = 25;\n    printf("%d\\n", c * 9 / 5 + ___);\n    return 0;\n}`,
+        expected:'77', hint:'Il manque la constante 32.', explain:'25×9/5 = 45, puis +32 = 77.'}
     ]}
   ]
 });
@@ -1542,6 +1568,21 @@ printf("%d\\n", vrai);`}
       {type:'choice', tag:'Quiz', q:'Que vaut `!(3 == 3)` ?',
         options:['0 (faux)','1 (vrai)','3','Erreur'], answer:0,
         explain:'`3 == 3` est vrai (1) ; `!` l’inverse → 0.'}
+    ]},
+    { id:'l3', title:'Entraînement : opérateurs', desc:'Calcul et logique, par paliers', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Opérateurs en bref', body:[
+        {p:'Arithmétique `+ - * / %`, comparaison `== != < >`, logique `&& || !`. La division entière **tronque**, et `%` donne le **reste**.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que vaut `7 % 3` ?', options:['1','2','3','0'], answer:0,
+        explain:'7 = 2×3 + 1, donc reste 1.'},
+      {type:'choice', tag:'Moyen', q:'Que vaut `(5 > 3) && (2 < 1)` ?', options:['0','1','5','erreur'], answer:0,
+        explain:'`&&` exige les deux conditions vraies ; `2 < 1` est faux → 0.'},
+      {type:'code', tag:'Moyen', q:'Affiche la moyenne entière de 4, 5 et 9 (attendu : 6).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int a = 4, b = 5, c = 9;\n    printf("%d\\n", (a + b + c) ___ 3);\n    return 0;\n}`,
+        expected:'6', hint:'La division se note /.', explain:'18 / 3 = 6.'},
+      {type:'code', tag:'Difficile', q:'Affiche 1 si 12 est divisible par 2 ET par 3 (attendu : 1).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int n = 12;\n    printf("%d\\n", (n % 2 == 0) ___ (n % 3 == 0));\n    return 0;\n}`,
+        expected:'1', hint:'Le « ET » logique s’écrit &&.', explain:'12 est divisible par 2 et par 3 → 1 && 1 = 1.'}
     ]}
   ]
 });
@@ -1609,6 +1650,15 @@ switch (jour) {
         expected:'B',
         hint:'Le mot-clé pour « sinon si » est else if.',
         explain:'85 n’atteint pas 90 mais dépasse 80 → « B ».'}
+    ]},
+    { id:'l3', title:'Entraînement : conditions', desc:'if, else if, ternaire', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Décider efficacement', body:[
+        {p:'`if / else if / else` enchaîne les cas. Le **ternaire** `condition ? a : b` choisit entre deux valeurs en une seule ligne.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quel mot-clé signifie « sinon » ?', options:['else','elif','otherwise','default'], answer:0, explain:'`else` couvre le cas où la condition est fausse.'},
+      {type:'choice', tag:'Moyen', q:'Que calcule `a > b ? a : b` ?', options:['le maximum de a et b','le minimum','la somme','la différence'], answer:0, explain:'Si a>b on prend a, sinon b : c’est le maximum.'},
+      {type:'code', tag:'Moyen', q:'Affiche le plus grand de 4 et 9 avec un ternaire (attendu : 9).', starter:`#include <stdio.h>\n\nint main() {\n    int a = 4, b = 9;\n    printf("%d\\n", a > b ? a : ___);\n    return 0;\n}`, expected:'9', hint:'Sinon, c’est b.', explain:'4 > 9 est faux → on renvoie b = 9.'},
+      {type:'code', tag:'Difficile', q:'Pour n = -5, affiche « negatif ».', starter:`#include <stdio.h>\n\nint main() {\n    int n = -5;\n    if (n ___ 0) printf("negatif\\n");\n    else if (n == 0) printf("zero\\n");\n    else printf("positif\\n");\n    return 0;\n}`, expected:'negatif', hint:'« strictement inférieur à 0 » : <.', explain:'-5 < 0 → « negatif ».'}
     ]}
   ]
 });
@@ -1676,6 +1726,30 @@ do {
         expected:'3 2 1',
         hint:'Continue tant que i est supérieur à 0 : i > 0.',
         explain:'La boucle affiche 3, 2, 1 puis s’arrête quand i atteint 0.'}
+    ]},
+    { id:'l3', title:'Boucles imbriquées', desc:'Une boucle dans une boucle', tag:'Difficile', steps:[
+      {type:'concept', tag:'Concept', title:'Boucler dans une boucle', body:[
+        {p:'Une boucle peut en contenir une autre. La boucle **interne** fait un tour complet à **chaque** tour de la boucle **externe**.'},
+        {code:`for (int i = 1; i <= 2; i++) {
+    for (int j = 1; j <= 3; j++) {
+        printf("%d-%d ", i, j);
+    }
+}
+// 1-1 1-2 1-3 2-1 2-2 2-3`},
+        {p:'La boucle interne tourne 3 fois pour chacun des 2 tours externes → 6 affichages.'}
+      ]},
+      {type:'choice', tag:'Moyen', q:'Combien d’itérations au total pour deux boucles imbriquées de 3 et 3 ?',
+        options:['9','6','3','33'], answer:0,
+        explain:'3 × 3 = 9 passages dans la boucle interne.'},
+      {type:'order', tag:'Remets dans l’ordre', q:'Reconstitue une double boucle.',
+        lines:['for (int i = 0; i < 3; i++) {','    for (int j = 0; j < 3; j++) {','        c++;','    }','}'],
+        explain:'La boucle externe contient la boucle interne, qui contient l’instruction.'},
+      {type:'code', tag:'Difficile', q:'Compte le nombre total de passages d’une double boucle 3×3 (attendu : 9).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int c = 0;\n    for (int i = 0; i < 3; i++)\n        for (int j = 0; j < 3; j++)\n            c___;\n    printf("%d\\n", c);\n    return 0;\n}`,
+        expected:'9', hint:'Incrémente c de 1 : c++.', explain:'La boucle interne s’exécute 3×3 = 9 fois.'},
+      {type:'code', tag:'Expert', q:'Calcule 1 + (1+2) + (1+2+3) avec deux boucles (attendu : 10).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int s = 0;\n    for (int i = 1; i <= 3; i++)\n        for (int j = 1; j <= ___; j++)\n            s += j;\n    printf("%d\\n", s);\n    return 0;\n}`,
+        expected:'10', hint:'La borne de la boucle interne dépend de i.', explain:'1 + 3 + 6 = 10.'}
     ]}
   ]
 });
@@ -1744,6 +1818,14 @@ int main() {
         expected:'9',
         hint:'Si a n’est pas le plus grand, alors c’est b.',
         explain:'Quand `a > b` est faux, on renvoie `b` (ici 9).'}
+    ]},
+    { id:'l3', title:'Entraînement : fonctions', desc:'Écrire, appeler, récursivité', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Construire ses fonctions', body:[
+        {p:'Une fonction a un **type de retour**, des **paramètres** et un `return`. Elle peut même s’appeler elle-même : c’est la **récursivité**.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que signifie le type `void` ?', options:['La fonction ne renvoie rien','Elle renvoie 0','Elle est vide','Elle renvoie un texte'], answer:0, explain:'`void` = aucune valeur de retour.'},
+      {type:'code', tag:'Moyen', q:'Complète la fonction `cube` (cube(3) → 27).', starter:`#include <stdio.h>\n\nint cube(int x) {\n    return x * x * ___;\n}\n\nint main() {\n    printf("%d\\n", cube(3));\n    return 0;\n}`, expected:'27', hint:'Multiplie x trois fois.', explain:'3 × 3 × 3 = 27.'},
+      {type:'code', tag:'Difficile', q:'Complète la somme récursive (somme(4) → 10).', starter:`#include <stdio.h>\n\nint somme(int n) {\n    if (n == 0) return 0;\n    return n + somme(n ___ 1);\n}\n\nint main() {\n    printf("%d\\n", somme(4));\n    return 0;\n}`, expected:'10', hint:'On réduit n de 1 à chaque appel.', explain:'4 + 3 + 2 + 1 + 0 = 10.'}
     ]}
   ]
 });
@@ -1803,6 +1885,14 @@ printf("%c\\n", prenom[0]); // L     (un seul caractère)`},
         expected:'7',
         hint:'La fonction qui mesure une chaîne s’appelle strlen.',
         explain:'`strlen(mot)` renvoie 7 : le nombre de caractères, sans le `\\0`.'}
+    ]},
+    { id:'l3', title:'Entraînement : tableaux & chaînes', desc:'Parcours et caractères', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Parcourir les données', body:[
+        {p:'On parcourt un tableau ou une chaîne avec une boucle `for` et l’indice `[i]`. Les caractères se comparent comme des nombres (ASCII), ce qui permet de tester `>= \'A\' && <= \'Z\'`.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quel est l’indice de la première case d’un tableau ?', options:['0','1','-1','aucun'], answer:0, explain:'Les tableaux commencent toujours à l’indice 0.'},
+      {type:'code', tag:'Moyen', q:'Calcule la somme de {2, 4, 6} (attendu : 12).', starter:`#include <stdio.h>\n\nint main() {\n    int t[3] = {2, 4, 6};\n    int s = 0;\n    for (int i = 0; i < 3; i++)\n        s ___ t[i];\n    printf("%d\\n", s);\n    return 0;\n}`, expected:'12', hint:'Accumule : s += t[i].', explain:'2 + 4 + 6 = 12.'},
+      {type:'code', tag:'Difficile', q:'Compte les MAJUSCULES de « AbCdE » (attendu : 3).', starter:`#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[] = "AbCdE";\n    int c = 0;\n    for (int i = 0; i < strlen(s); i++)\n        if (s[i] >= ___ && s[i] <= 'Z') c++;\n    printf("%d\\n", c);\n    return 0;\n}`, expected:'3', hint:'Les majuscules vont de \'A\' à \'Z\'.', explain:'A, C, E sont en majuscule → 3.'}
     ]}
   ]
 });
@@ -2516,6 +2606,103 @@ int chiffre = ch - '0';  // 7`},
   ]
 });
 
+COURSE.push({
+  id:'ch25', icon:'🔢', title:'Nombres remarquables', sub:'Décomposer et reconnaître des nombres',
+  lessons:[
+    { id:'l1', title:'Décomposer un nombre', desc:'Extraire les chiffres un à un', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'Extraire les chiffres', body:[
+        {p:'Beaucoup d’algorithmes ont besoin de **lire les chiffres** d’un nombre un par un. Deux opérations suffisent :'},
+        {ul:[
+          '`n % 10` donne le **dernier chiffre** (le reste de la division par 10) ;',
+          '`n / 10` **enlève** ce dernier chiffre (division entière).'
+        ]},
+        {p:'En répétant tant que `n > 0`, on traite tous les chiffres, du dernier au premier :'},
+        {code:`int n = 1234;
+while (n > 0) {
+    int chiffre = n % 10;   // 4, puis 3, puis 2, puis 1
+    printf("%d ", chiffre);
+    n = n / 10;             // enlève le chiffre traité
+}
+// affiche : 4 3 2 1`},
+        {p:'Cette technique sert à calculer la **somme des chiffres**, à **compter** les chiffres, à **inverser** un nombre ou à tester s’il est **palindrome**.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que donne `n % 10` ?', options:['Le dernier chiffre de n','Le premier chiffre','n divisé par 10','Le nombre de chiffres'], answer:0,
+        explain:'Le reste de la division par 10 est le chiffre des unités.'},
+      {type:'choice', tag:'Moyen', q:'Quelle opération **enlève** le dernier chiffre de n ?', options:['n = n / 10','n = n % 10','n = n - 10','n = n * 10'], answer:0,
+        explain:'La division entière par 10 retire le chiffre des unités.'},
+      {type:'fill', tag:'Moyen', q:'Complète l’extraction du dernier chiffre.',
+        template:'int dernier = n ___ 10;', blanks:['%'], bank:['%','/','*','-'],
+        explain:'`n % 10` isole le chiffre des unités.'},
+      {type:'code', tag:'Difficile', q:'Calcule la somme des chiffres de 1234 (attendu : 10).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int n = 1234, s = 0;\n    while (n > 0) {\n        s += n % 10;\n        n ___ 10;\n    }\n    printf("%d\\n", s);\n    return 0;\n}`,
+        expected:'10', hint:'Enlève le dernier chiffre : n /= 10.', explain:'1 + 2 + 3 + 4 = 10.'}
+    ]},
+    { id:'l2', title:'Parfaits & Armstrong', desc:'Deux familles de nombres célèbres', tag:'Difficile', steps:[
+      {type:'concept', tag:'Concept', title:'Des nombres aux propriétés spéciales', body:[
+        {p:'Un nombre **parfait** est égal à la **somme de ses diviseurs propres** (tous ses diviseurs sauf lui-même).'},
+        {ul:[
+          '6 = 1 + 2 + 3 ✅',
+          '28 = 1 + 2 + 4 + 7 + 14 ✅'
+        ]},
+        {code:`int n = 28, s = 0;
+for (int i = 1; i < n; i++)
+    if (n % i == 0) s += i;   // i est un diviseur
+// s == n  → n est parfait`},
+        {p:'Un nombre d’**Armstrong** (ou narcissique) est égal à la **somme des cubes de ses chiffres** :'},
+        {ul:['153 = 1³ + 5³ + 3³ = 1 + 125 + 27 ✅','370 = 27 + 343 + 0 ✅']},
+        {code:`int x = 153, s = 0;
+while (x > 0) {
+    int d = x % 10;
+    s += d * d * d;   // cube du chiffre
+    x /= 10;
+}
+// s == 153 → Armstrong`}
+      ]},
+      {type:'choice', tag:'Moyen', q:'Pourquoi 6 est-il un nombre parfait ?', options:['Car 1 + 2 + 3 = 6','Car 6 est pair','Car 6 = 2 × 3','Car 6 est divisible par 6'], answer:0,
+        explain:'La somme de ses diviseurs propres (1, 2, 3) vaut 6.'},
+      {type:'code', tag:'Difficile', q:'Vérifie que 28 est parfait (doit afficher « parfait »).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int n = 28, s = 0;\n    for (int i = 1; i < n; i++)\n        if (n % i == 0) s ___ i;\n    printf(s == n ? "parfait\\n" : "pas parfait\\n");\n    return 0;\n}`,
+        expected:'parfait', hint:'Accumule les diviseurs : s += i.', explain:'1+2+4+7+14 = 28 → parfait.'},
+      {type:'code', tag:'Expert', q:'Vérifie que 153 est un nombre d’Armstrong (doit afficher « oui »).',
+        starter:`#include <stdio.h>\n\nint main() {\n    int n = 153, x = 153, s = 0;\n    while (x > 0) {\n        int d = x % 10;\n        s += d * d * ___;\n        x /= 10;\n    }\n    printf(s == n ? "oui\\n" : "non\\n");\n    return 0;\n}`,
+        expected:'oui', hint:'Le cube, c’est d × d × d.', explain:'1³ + 5³ + 3³ = 153 → oui.'}
+    ]}
+  ]
+});
+COURSE.push({
+  id:'ch26', icon:'🔤', title:'Texte avancé (string.h)', sub:'Comparer, copier, assembler',
+  lessons:[
+    { id:'l1', title:'Les outils de string.h', desc:'strlen, strcmp, strcpy, strcat', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'La boîte à outils des chaînes', body:[
+        {p:'La bibliothèque `<string.h>` fournit les fonctions essentielles pour manipuler le texte :'},
+        {ul:[
+          '`strlen(s)` → **longueur** (sans le `\\0` final) ;',
+          '`strcmp(a, b)` → **0** si égales, négatif/positif sinon (ordre alphabétique) ;',
+          '`strcpy(dest, src)` → **copie** src dans dest ;',
+          '`strcat(dest, src)` → **ajoute** src à la fin de dest.'
+        ]},
+        {code:`#include <string.h>
+
+char nom[20] = "Code";
+strcat(nom, "C");            // nom = "CodeC"
+printf("%lu\\n", strlen(nom)); // 5
+
+if (strcmp(nom, "CodeC") == 0)
+    printf("identiques\\n");`},
+        {p:'⚠️ **Attention à la taille** : `dest` doit être assez grand pour accueillir le résultat, sinon c’est un débordement de mémoire.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que renvoie `strcmp` quand les deux chaînes sont identiques ?', options:['0','1','-1','la longueur'], answer:0,
+        explain:'`strcmp` renvoie 0 pour l’égalité — pratique mais contre-intuitif.'},
+      {type:'fill', tag:'Moyen', q:'Copie "Salut" dans la variable `msg`.',
+        template:'char msg[20];\n___(msg, "Salut");', blanks:['strcpy'], bank:['strcpy','strcmp','strcat','strlen'],
+        explain:'`strcpy(dest, src)` copie la source dans la destination.'},
+      {type:'code', tag:'Difficile', q:'Assemble "Code" + "C" et vérifie l’égalité (doit afficher « egal »).',
+        starter:`#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[20] = "Code";\n    strcat(s, "___");\n    if (strcmp(s, "CodeC") == 0) printf("egal\\n");\n    else printf("different\\n");\n    return 0;\n}`,
+        expected:'egal', hint:'Ajoute la lettre C pour obtenir "CodeC".', explain:'strcat donne "CodeC", égal à "CodeC" → strcmp renvoie 0.'}
+    ]}
+  ]
+});
+
 /* =========================================================================
    Cours Bash (même principe que le C)
    ========================================================================= */
@@ -2565,6 +2752,14 @@ echo "\${nom} code"      # Ada code`},
         starter:`nom="Ada"\necho "Bonjour ___"`,
         expected:'Bonjour Ada', hint:'Utilise $nom pour insérer la valeur.',
         explain:'`echo "Bonjour $nom"` remplace `$nom` par Ada.'}
+    ]},
+    { id:'l3', title:'Entraînement : echo & variables', desc:'Texte et substitution', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Afficher et substituer', body:[
+        {p:'On crée une variable avec `nom=valeur` (sans espaces) et on l’insère dans `echo` avec `$nom`. Les guillemets doubles conservent les substitutions.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Comment lit-on la variable `x` ?', options:['$x','x','&x','*x'], answer:0, explain:'Le `$` devant le nom donne la valeur.'},
+      {type:'code', tag:'Moyen', q:'Affiche : Sam a 20 ans', starter:`nom="Sam"\nage=20\necho "$nom a $age ___"`, expected:'Sam a 20 ans', hint:'Ajoute le mot « ans » à la fin.', explain:'Les variables sont remplacées par leurs valeurs.'},
+      {type:'code', tag:'Difficile', q:'Concatène pour afficher : CodeC', starter:`a="Code"\nb="C"\necho "$a$___"`, expected:'CodeC', hint:'Colle b juste après a.', explain:'`"$a$b"` accole les deux chaînes : CodeC.'}
     ]}
   ]
 });
@@ -2612,6 +2807,21 @@ echo $((a + b))`},
         starter:`prix=20\nqte=3\necho $((___))`,
         expected:'60', hint:'Multiplie prix par qte.',
         explain:'`$((prix * qte))` donne 60.'}
+    ]},
+    { id:'l3', title:'Entraînement : calculs', desc:'Arithmétique, par paliers', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Calculer en Bash', body:[
+        {p:'On calcule avec `$(( ))`. La division est **entière** (`10 / 3` donne 3) et `%` donne le **reste**.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que vaut `$(( 10 / 3 ))` ?', options:['3','3.33','4','1'], answer:0,
+        explain:'La division entière tronque la partie décimale : 3.'},
+      {type:'choice', tag:'Moyen', q:'Que vaut `$(( 10 % 3 ))` ?', options:['1','3','0','10'], answer:0,
+        explain:'Le reste de 10 ÷ 3 est 1.'},
+      {type:'code', tag:'Moyen', q:'Affiche la moyenne de 10 et 20 (attendu : 15).',
+        starter:`a=10\nb=20\necho $(( (a + b) ___ 2 ))`,
+        expected:'15', hint:'Divise la somme par 2.', explain:'(10 + 20) / 2 = 15.'},
+      {type:'code', tag:'Difficile', q:'Calcule 2 puissance 5 avec une boucle (attendu : 32).',
+        starter:`r=1\nfor i in 1 2 3 4 5; do\n  r=$((r ___ 2))\ndone\necho $r`,
+        expected:'32', hint:'Multiplie r par 2 à chaque tour.', explain:'2×2×2×2×2 = 32.'}
     ]}
   ]
 });
@@ -2662,6 +2872,14 @@ fi`}
         starter:`age=20\nif [ $age ___ 18 ]; then\n  echo "majeur"\nelse\n  echo "mineur"\nfi`,
         expected:'majeur', hint:'« supérieur ou égal » s’écrit -ge.',
         explain:'`$age -ge 18` est vrai pour 20 → « majeur ».'}
+    ]},
+    { id:'l3', title:'Entraînement : conditions', desc:'Tests numériques', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Tester des valeurs', body:[
+        {p:'`(( ))` évalue des expressions arithmétiques (`<`, `>`, `==`…), et `[ ]` utilise `-lt -gt -eq -ge`…'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que signifie `-lt` dans `[ ]` ?', options:['<','>','=','≠'], answer:0, explain:'`-lt` = « less than » (strictement inférieur).'},
+      {type:'code', tag:'Moyen', q:'Pour n = -3, affiche « negatif ».', starter:`n=-3\nif (( n ___ 0 )); then\n  echo "negatif"\nelse\n  echo "positif ou nul"\nfi`, expected:'negatif', hint:'« strictement inférieur » : <.', explain:'-3 < 0 → « negatif ».'},
+      {type:'code', tag:'Difficile', q:'Affiche le plus grand de 5 et 9 (attendu : 9).', starter:`a=5\nb=9\nif (( a > b )); then\n  echo $a\nelse\n  echo $___\nfi`, expected:'9', hint:'Sinon, affiche b.', explain:'5 > 9 est faux → on affiche b = 9.'}
     ]}
   ]
 });
@@ -2708,6 +2926,20 @@ done`},
         starter:`i=3\nwhile [ $i ___ 0 ]; do\n  echo $i\n  i=$((i - 1))\ndone`,
         expected:'3\n2\n1', hint:'Continue tant que i est supérieur à 0 : -gt.',
         explain:'`[ $i -gt 0 ]` reste vrai pour 3, 2, 1.'}
+    ]},
+    { id:'l3', title:'Entraînement : boucles', desc:'for et while, par paliers', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Choisir sa boucle', body:[
+        {p:'`for` quand on connaît le nombre de tours, `while` quand on dépend d’une condition. `(( ))` sert aux tests arithmétiques.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quelle boucle pour répéter **tant qu’une condition** est vraie ?',
+        options:['while','for in','seq','case'], answer:0,
+        explain:'`while` boucle selon une condition, sans nombre de tours fixé d’avance.'},
+      {type:'code', tag:'Moyen', q:'Additionne les nombres pairs de 1 à 10 (attendu : 30).',
+        starter:`s=0\nfor i in $(seq 1 10); do\n  if (( i % 2 ___ 0 )); then\n    s=$((s + i))\n  fi\ndone\necho $s`,
+        expected:'30', hint:'« est pair » : le reste modulo 2 vaut 0 (==).', explain:'2+4+6+8+10 = 30.'},
+      {type:'code', tag:'Difficile', q:'Calcule 5! (factorielle) avec une boucle while (attendu : 120).',
+        starter:`n=5\nf=1\ni=1\nwhile (( i <= n )); do\n  f=$((f * i))\n  i=$((i ___ 1))\ndone\necho $f`,
+        expected:'120', hint:'Avance i de 1 à chaque tour.', explain:'1×2×3×4×5 = 120.'}
     ]}
   ]
 });
@@ -2735,6 +2967,14 @@ saluer "Bash"     # Salut Bash !`},
         starter:`saluer() {\n  echo "Salut $___"\n}\nsaluer "Bash"`,
         expected:'Salut Bash', hint:'Le premier argument est $1.',
         explain:'`echo "Salut $1"` affiche l’argument reçu, ici « Bash ».'}
+    ]},
+    { id:'l2', title:'Entraînement : fonctions', desc:'Arguments et calculs', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Fonctions à arguments', body:[
+        {p:'Dans une fonction, `$1`, `$2`… sont les arguments reçus. On peut les utiliser dans des calculs `$(( ))`.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'À quoi accède `$2` dans une fonction ?', options:['au 2ᵉ argument','au 1ᵉʳ argument','au nombre d’arguments','à rien'], answer:0, explain:'`$2` est le second argument passé.'},
+      {type:'code', tag:'Moyen', q:'Complète l’addition (addition 3 4 → 7).', starter:`addition() {\n  echo $(($1 + $___))\n}\naddition 3 4`, expected:'7', hint:'Le second argument est $2.', explain:'$1 + $2 = 3 + 4 = 7.'},
+      {type:'code', tag:'Difficile', q:'Complète la fonction qui double (double 21 → 42).', starter:`double() {\n  echo $(($1 ___ 2))\n}\ndouble 21`, expected:'42', hint:'Multiplie par 2.', explain:'21 × 2 = 42.'}
     ]}
   ]
 });
@@ -2843,6 +3083,161 @@ BASH_COURSE.push({
         starter:'phrase="un deux trois"\nn=0\nfor mot in $phrase; do\n  n=$((n ___ 1))\ndone\necho $n',
         expected:'3', hint:'Ajoute 1 à n à chaque mot.',
         explain:'La phrase contient 3 mots séparés par des espaces.'}
+    ]}
+  ]
+});
+
+BASH_COURSE.push({
+  id:'bsh10', icon:'🧪', title:'Tests avancés', sub:'Les doubles crochets [[ ]]',
+  lessons:[
+    { id:'l1', title:'Les doubles crochets', desc:'Comparer chaînes et valeurs', tag:'Avancé', steps:[
+      {type:'concept', tag:'Concept', title:'[[ ]], plus puissant que [ ]', body:[
+        {p:'`[[ ]]` est une forme **plus sûre et plus puissante** que `[ ]` pour écrire des conditions, surtout avec des chaînes.'},
+        {ul:[
+          '`[[ "$a" == "$b" ]]` compare deux **chaînes** ; `!=` pour différent',
+          '`-z "$s"` est vrai si la chaîne est **vide**, `-n "$s"` si elle est **non vide**',
+          'Pour les **nombres**, on préfère `(( a < b ))` (arithmétique)'
+        ]},
+        {code:'mot="bonjour"\nif [[ -n "$mot" ]]; then\n  echo "non vide"\nfi\n\nif [[ "$mot" == "bonjour" ]]; then\n  echo "salutation"\nfi'},
+        {p:'Contrairement à `[ ]`, `[[ ]]` ne se trompe pas quand une variable est vide ou contient des espaces.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que teste `-z "$s"` ?', options:['Si la chaîne est vide','Si elle est non vide','Sa longueur','Si c’est un nombre'], answer:0,
+        explain:'`-z` (zero) est vrai quand la chaîne est vide.'},
+      {type:'choice', tag:'Moyen', q:'Quel opérateur compare deux chaînes pour l’égalité dans `[[ ]]` ?', options:['==','-eq','=:=','equals'], answer:0,
+        explain:'`==` (ou `=`) compare des chaînes ; `-eq` est réservé aux nombres.'},
+      {type:'code', tag:'Moyen', q:'Affiche « vide » si la variable est vide.',
+        starter:'mot=""\nif [[ ___ "$mot" ]]; then\n  echo "vide"\nelse\n  echo "rempli"\nfi',
+        expected:'vide', hint:'« vide » se teste avec -z.', explain:'`-z "$mot"` est vrai car la chaîne est vide.'},
+      {type:'code', tag:'Difficile', q:'Affiche « ok » si a vaut « oui ».',
+        starter:'a="oui"\nif [[ "$a" ___ "oui" ]]; then\n  echo "ok"\nelse\n  echo "non"\nfi',
+        expected:'ok', hint:'Égalité de chaînes : ==.', explain:'`"$a" == "oui"` est vrai → « ok ».'}
+    ]}
+  ]
+});
+BASH_COURSE.push({
+  id:'bsh11', icon:'🛠️', title:'Petits scripts', sub:'Tout assembler',
+  lessons:[
+    { id:'l1', title:'Assembler un script', desc:'Variables, boucles, conditions, tableaux', tag:'Projet', steps:[
+      {type:'concept', tag:'Concept', title:'Mettre les briques ensemble', body:[
+        {p:'Un vrai script combine **tout** ce que tu as appris. Exemple : le classique **FizzBuzz** avec une boucle et des conditions.'},
+        {code:'for (( i=1; i<=5; i++ )); do\n  if (( i % 15 == 0 )); then echo "FizzBuzz"\n  elif (( i % 3 == 0 )); then echo "Fizz"\n  elif (( i % 5 == 0 )); then echo "Buzz"\n  else echo $i\n  fi\ndone'},
+        {p:'On peut aussi **parcourir un tableau** pour additionner ou filtrer des valeurs :'},
+        {code:'nums=(5 3 8)\ns=0\nfor x in ${nums[@]}; do\n  s=$((s + x))\ndone\necho $s   # 16'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Comment parcourir tous les éléments d’un tableau `arr` ?', options:['for x in ${arr[@]}','for x in arr','foreach arr','loop arr'], answer:0,
+        explain:'`${arr[@]}` développe le tableau en ses éléments.'},
+      {type:'code', tag:'Moyen', q:'Additionne les éléments du tableau (attendu : 16).',
+        starter:'nums=(5 3 8)\ns=0\nfor x in ${nums[@]}; do\n  s=$((s ___ x))\ndone\necho $s',
+        expected:'16', hint:'Accumule : s + x.', explain:'5 + 3 + 8 = 16.'},
+      {type:'code', tag:'Difficile', q:'Complète le FizzBuzz de 1 à 5.',
+        starter:'for (( i=1; i<=5; i++ )); do\n  if (( i % 15 == 0 )); then echo "FizzBuzz"\n  elif (( i % 3 == 0 )); then echo "Fizz"\n  elif (( i % 5 ___ 0 )); then echo "Buzz"\n  else echo $i\n  fi\ndone',
+        expected:'1\n2\nFizz\n4\nBuzz', hint:'Multiple de 5 : le reste vaut 0 (==).', explain:'Fizz pour 3, Buzz pour 5 → 1 2 Fizz 4 Buzz.'}
+    ]}
+  ]
+});
+BASH_COURSE.push({
+  id:'bsh12', icon:'🐙', title:'Git & GitHub', sub:'Versionner et partager son code',
+  lessons:[
+    { id:'l1', title:'Les bases de Git', desc:'init, add, commit, log', tag:'Outils', steps:[
+      {type:'concept', tag:'Concept', title:'Le contrôle de version', body:[
+        {p:'**Git** enregistre l’**historique** de tes fichiers : tu peux revenir en arrière, comparer des versions et travailler à plusieurs sans tout casser.'},
+        {ul:[
+          '`git init` → crée un dépôt dans le dossier courant',
+          '`git status` → montre les fichiers modifiés',
+          '`git add fichier` (ou `git add .`) → **prépare** les changements',
+          '`git commit -m "message"` → **enregistre** un instantané',
+          '`git log` → affiche l’historique des commits'
+        ]},
+        {code:'git init\ngit add .\ngit commit -m "Premier commit"'},
+        {p:'Le cycle de base est toujours le même : **modifier → add → commit**. Un *commit* est une photo de ton projet à un instant donné.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quelle commande crée un nouveau dépôt Git ?', options:['git init','git start','git new','git create'], answer:0,
+        explain:'`git init` initialise un dépôt dans le dossier courant.'},
+      {type:'choice', tag:'Moyen', q:'Quelle commande enregistre un instantané du projet ?', options:['git commit','git save','git add','git push'], answer:0,
+        explain:'`git commit -m "..."` enregistre les changements préparés.'},
+      {type:'fill', tag:'Moyen', q:'Prépare tous les fichiers modifiés.',
+        template:'git ___ .', blanks:['add'], bank:['add','commit','push','init'],
+        explain:'`git add .` met tous les changements dans la zone de préparation.'},
+      {type:'order', tag:'Remets dans l’ordre', q:'Reconstitue le cycle de base de Git.',
+        lines:['git init','git add .','git commit -m "Premier commit"'],
+        explain:'On crée le dépôt, on prépare les fichiers, puis on enregistre le commit.'}
+    ]},
+    { id:'l2', title:'GitHub & dépôts distants', desc:'remote, push, pull, clone', tag:'Outils', steps:[
+      {type:'concept', tag:'Concept', title:'Publier sur GitHub', body:[
+        {p:'**GitHub** héberge tes dépôts Git **en ligne** : sauvegarde, partage et collaboration. Le dépôt distant est appelé un **remote**, souvent nommé `origin`.'},
+        {ul:[
+          '`git remote add origin <url>` → relie ton dépôt local à GitHub',
+          '`git push` → **envoie** tes commits vers GitHub',
+          '`git pull` → **récupère** les changements distants',
+          '`git clone <url>` → copie un dépôt existant sur ta machine'
+        ]},
+        {code:'git remote add origin https://github.com/user/projet.git\ngit branch -M main\ngit push -u origin main'},
+        {p:'On travaille souvent sur des **branches** (`git branch`, `git checkout -b feature`) que l’on **fusionne** ensuite avec `git merge`.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quelle commande envoie tes commits vers GitHub ?', options:['git push','git send','git upload','git commit'], answer:0,
+        explain:'`git push` publie tes commits sur le remote.'},
+      {type:'choice', tag:'Moyen', q:'Quelle commande copie un dépôt distant sur ta machine ?', options:['git clone','git copy','git get','git pull'], answer:0,
+        explain:'`git clone <url>` télécharge tout le dépôt et son historique.'},
+      {type:'fill', tag:'Moyen', q:'Envoie la branche main vers le remote origin.',
+        template:'git ___ -u origin main', blanks:['push'], bank:['push','pull','clone','remote'],
+        explain:'`git push -u origin main` publie la branche et la relie à origin.'},
+      {type:'order', tag:'Remets dans l’ordre', q:'Reconstitue la publication sur GitHub.',
+        lines:['git remote add origin https://github.com/user/projet.git','git branch -M main','git push -u origin main'],
+        explain:'On relie le remote, on nomme la branche main, puis on pousse.'}
+    ]}
+  ]
+});
+BASH_COURSE.push({
+  id:'bsh13', icon:'⚙️', title:'Compiler du C (gcc)', sub:'Du code source à l’exécutable',
+  lessons:[
+    { id:'l1', title:'Compiler avec gcc', desc:'gcc, -o, options', tag:'Outils', steps:[
+      {type:'concept', tag:'Concept', title:'Transformer le C en programme', body:[
+        {p:'Le langage C doit être **compilé** : le programme `gcc` traduit ton fichier `.c` en un **exécutable** que la machine peut lancer.'},
+        {code:'gcc programme.c -o programme\n./programme'},
+        {ul:[
+          '`gcc fichier.c` compile (sortie par défaut : `a.out`)',
+          '`-o nom` choisit le **nom** de l’exécutable',
+          '`./programme` **lance** l’exécutable créé'
+        ]},
+        {p:'Des options rendent la compilation plus sûre et plus efficace :'},
+        {ul:[
+          '`-Wall` affiche tous les **avertissements**',
+          '`-g` ajoute les infos de **débogage** (pour gdb)',
+          '`-O2` **optimise** la vitesse du programme',
+          '`-std=c11` choisit la **version** du langage'
+        ]}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quel programme compile un fichier `.c` ?', options:['gcc','make','bash','python'], answer:0,
+        explain:'`gcc` (GNU Compiler Collection) compile le C.'},
+      {type:'choice', tag:'Moyen', q:'Comment lance-t-on l’exécutable « prog » créé dans le dossier courant ?', options:['./prog','run prog','prog.exe','gcc prog'], answer:0,
+        explain:'`./prog` exécute le fichier situé dans le dossier courant.'},
+      {type:'fill', tag:'Moyen', q:'Compile prog.c en nommant l’exécutable « prog ».',
+        template:'gcc prog.c ___ prog', blanks:['-o'], bank:['-o','-Wall','-c','>'],
+        explain:'`-o prog` donne le nom de l’exécutable produit.'},
+      {type:'choice', tag:'Moyen', q:'Que fait l’option `-Wall` ?', options:['Affiche tous les avertissements','Accélère le programme','Crée un Makefile','Lance le programme'], answer:0,
+        explain:'`-Wall` (all warnings) signale le code suspect.'},
+      {type:'order', tag:'Remets dans l’ordre', q:'Compile puis lance ton programme.',
+        lines:['gcc programme.c -o programme','./programme'],
+        explain:'On compile d’abord, ce qui crée l’exécutable, puis on le lance.'}
+    ]},
+    { id:'l2', title:'Erreurs & fichiers multiples', desc:'Erreurs, warnings, make', tag:'Outils', steps:[
+      {type:'concept', tag:'Concept', title:'Erreurs, avertissements et make', body:[
+        {p:'Le compilateur distingue deux choses :'},
+        {ul:[
+          'une **erreur** est bloquante : l’exécutable n’est **pas** créé (ex. un `;` manquant) ;',
+          'un **avertissement** (warning) laisse créer le programme, mais signale quelque chose de suspect.'
+        ]},
+        {p:'Pour un projet à plusieurs fichiers, on les compile ensemble :'},
+        {code:'gcc main.c utils.c -o app'},
+        {p:'Pour automatiser, on écrit un **Makefile** et on lance `make`, qui ne recompile que ce qui a changé — pratique pour les gros projets.'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quelle est la différence entre une erreur et un avertissement ?', options:['L’erreur empêche de créer l’exécutable, pas l’avertissement','Aucune différence','L’avertissement est plus grave','L’erreur accélère la compilation'], answer:0,
+        explain:'Une erreur stoppe la compilation ; un warning est juste un signalement.'},
+      {type:'choice', tag:'Moyen', q:'Comment compiler deux fichiers `main.c` et `utils.c` en un programme `app` ?', options:['gcc main.c utils.c -o app','gcc main.c -o utils.c','make main utils','gcc app'], answer:0,
+        explain:'On liste les fichiers source, puis `-o app` nomme l’exécutable.'},
+      {type:'fill', tag:'Moyen', q:'La commande qui automatise la compilation via un Makefile.',
+        template:'On lance la compilation automatisée avec `___`.', blanks:['make'], bank:['make','gcc','run','build'],
+        explain:'`make` lit le Makefile et recompile ce qui a changé.'}
     ]}
   ]
 });
@@ -2965,7 +3360,49 @@ const C_CHALLENGES = [
     starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Lis n nombres et affiche le maximum\n\n    return 0;\n}`,
     tests:[{in:'3 5 2 9',out:'9'},{in:'1 42',out:'42'},{in:'4 -1 -5 -3 -2',out:'-1'},{in:'5 3 3 3 3 3',out:'3'}],
     hint:'Lis le premier comme max initial, puis compare les suivants.',
-    solution:`int main(){\n    int n; scanf("%d",&n);\n    int mx=-1000000;\n    for(int i=0;i<n;i++){ int x; scanf("%d",&x); if(x>mx) mx=x; }\n    printf("%d\\n", mx); return 0;\n}` }
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    int mx=-1000000;\n    for(int i=0;i<n;i++){ int x; scanf("%d",&x); if(x>mx) mx=x; }\n    printf("%d\\n", mx); return 0;\n}` },
+  { id:'cbissextile', title:'Année bissextile', diff:'Moyen', xp:25,
+    desc:'Lis une année `y` et affiche `1` si elle est **bissextile**, sinon `0`. (Bissextile = divisible par 4, sauf les siècles non divisibles par 400.)',
+    starter:`#include <stdio.h>\n\nint main() {\n    int y;\n    scanf("%d", &y);\n    // Affiche 1 (bissextile) ou 0\n\n    return 0;\n}`,
+    tests:[{in:'2000',out:'1'},{in:'1900',out:'0'},{in:'2024',out:'1'},{in:'2023',out:'0'}],
+    hint:'`(y%4==0 && y%100!=0) || y%400==0`',
+    solution:`int main(){\n    int y; scanf("%d",&y);\n    int b = (y%4==0 && y%100!=0) || (y%400==0);\n    printf("%d\\n", b); return 0;\n}` },
+  { id:'ctriangle', title:'Triangle d’étoiles', diff:'Moyen', xp:25,
+    desc:'Lis un entier `n` et affiche un **triangle** : la ligne i contient i étoiles `*`.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Affiche le triangle\n\n    return 0;\n}`,
+    tests:[{in:'3',out:'*\n**\n***'},{in:'1',out:'*'},{in:'5',out:'*\n**\n***\n****\n*****'}],
+    hint:'Deux boucles imbriquées : la ligne i affiche i fois `*`, puis un retour à la ligne.',
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    for(int i=1;i<=n;i++){\n        for(int j=0;j<i;j++) printf("*");\n        printf("\\n");\n    }\n    return 0;\n}` },
+  { id:'ctable', title:'Table de multiplication', diff:'Facile', xp:15,
+    desc:'Lis un entier `n` et affiche `n×1` jusqu’à `n×5`, un produit par ligne.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Affiche n×1 .. n×5\n\n    return 0;\n}`,
+    tests:[{in:'3',out:'3\n6\n9\n12\n15'},{in:'5',out:'5\n10\n15\n20\n25'},{in:'1',out:'1\n2\n3\n4\n5'}],
+    hint:'Une boucle de 1 à 5 qui affiche `n * i`.',
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    for(int i=1;i<=5;i++) printf("%d\\n", n*i);\n    return 0;\n}` },
+  { id:'cdigits', title:'Nombre de chiffres', diff:'Difficile', xp:40,
+    desc:'Lis un entier positif `n` et affiche son **nombre de chiffres**.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Compte les chiffres\n\n    return 0;\n}`,
+    tests:[{in:'12345',out:'5'},{in:'7',out:'1'},{in:'100',out:'3'},{in:'0',out:'1'}],
+    hint:'Divise par 10 en comptant, jusqu’à atteindre 0. Attention au cas n = 0.',
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    int c=0;\n    if(n==0) c=1;\n    while(n>0){ c++; n/=10; }\n    printf("%d\\n", c); return 0;\n}` },
+  { id:'cpgcd', title:'PGCD (Euclide)', diff:'Moyen', xp:25,
+    desc:'Lis deux entiers `a` et `b` et affiche leur **plus grand commun diviseur** (algorithme d’Euclide).',
+    starter:`#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    // Affiche le PGCD\n\n    return 0;\n}`,
+    tests:[{in:'12 18',out:'6'},{in:'17 5',out:'1'},{in:'100 80',out:'20'},{in:'7 7',out:'7'}],
+    hint:'Tant que b ≠ 0 : tmp=b ; b=a%b ; a=tmp. Le PGCD est a.',
+    solution:`int main(){\n    int a,b; scanf("%d %d",&a,&b);\n    while(b!=0){ int t=b; b=a%b; a=t; }\n    printf("%d\\n", a); return 0;\n}` },
+  { id:'cparfait', title:'Nombre parfait', diff:'Difficile', xp:40,
+    desc:'Lis un entier `n` et affiche `1` s’il est **parfait** (égal à la somme de ses diviseurs propres), sinon `0`.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Affiche 1 si parfait, sinon 0\n\n    return 0;\n}`,
+    tests:[{in:'6',out:'1'},{in:'28',out:'1'},{in:'12',out:'0'},{in:'7',out:'0'}],
+    hint:'Additionne les diviseurs i de 1 à n-1, puis compare la somme à n.',
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    int s=0;\n    for(int i=1;i<n;i++) if(n%i==0) s+=i;\n    printf("%d\\n", s==n ? 1 : 0); return 0;\n}` },
+  { id:'carmstrong', title:'Nombre d’Armstrong', diff:'Difficile', xp:40,
+    desc:'Lis un entier `n` et affiche `1` si la **somme des cubes de ses chiffres** vaut n (ex. 153 = 1³+5³+3³), sinon `0`.',
+    starter:`#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    // Affiche 1 si Armstrong, sinon 0\n\n    return 0;\n}`,
+    tests:[{in:'153',out:'1'},{in:'370',out:'1'},{in:'100',out:'0'},{in:'9',out:'0'}],
+    hint:'Extrais chaque chiffre (n%10), cube-le et additionne, puis compare à n.',
+    solution:`int main(){\n    int n; scanf("%d",&n);\n    int x=n, s=0;\n    while(x>0){ int d=x%10; s+=d*d*d; x/=10; }\n    printf("%d\\n", s==n ? 1 : 0); return 0;\n}` }
 ];
 
 const BASH_CHALLENGES = [
@@ -3034,7 +3471,49 @@ const BASH_CHALLENGES = [
     starter:`read n\n# Affiche la mention\n`,
     tests:[{in:'15',out:'Bien'},{in:'16',out:'Tres bien'},{in:'8',out:'Insuffisant'},{in:'12',out:'Passable'},{in:'10',out:'Passable'}],
     hint:'Une cascade `if / elif` avec `(( ))`.',
-    solution:`read n\nif (( n >= 16 )); then echo "Tres bien"\nelif (( n >= 14 )); then echo "Bien"\nelif (( n >= 10 )); then echo "Passable"\nelse echo "Insuffisant"\nfi` }
+    solution:`read n\nif (( n >= 16 )); then echo "Tres bien"\nelif (( n >= 14 )); then echo "Bien"\nelif (( n >= 10 )); then echo "Passable"\nelse echo "Insuffisant"\nfi` },
+  { id:'bbissextile', title:'Année bissextile', diff:'Moyen', xp:25,
+    desc:'Lis une année `y` et affiche `1` si elle est **bissextile**, sinon `0`.',
+    starter:`read y\n# Affiche 1 (bissextile) ou 0\n`,
+    tests:[{in:'2000',out:'1'},{in:'1900',out:'0'},{in:'2024',out:'1'},{in:'2023',out:'0'}],
+    hint:'`(( (y%4==0 && y%100!=0) || y%400==0 ))`',
+    solution:`read y\nif (( (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 )); then\n  echo 1\nelse\n  echo 0\nfi` },
+  { id:'bsomchiffres', title:'Somme des chiffres', diff:'Moyen', xp:25,
+    desc:'Lis un entier positif `n` et affiche la **somme de ses chiffres**.',
+    starter:`read n\n# Somme des chiffres\n`,
+    tests:[{in:'1234',out:'10'},{in:'9999',out:'36'},{in:'5',out:'5'}],
+    hint:'`s += n % 10` puis `n /= 10`, tant que `n > 0`.',
+    solution:`read n\ns=0\nwhile (( n > 0 )); do\n  s=$((s + n % 10))\n  n=$((n / 10))\ndone\necho $s` },
+  { id:'binverse', title:'Inverser un nombre', diff:'Moyen', xp:25,
+    desc:'Lis un entier positif `n` et affiche ses chiffres **inversés** (123 → 321).',
+    starter:`read n\n# Inverse les chiffres\n`,
+    tests:[{in:'123',out:'321'},{in:'50',out:'5'},{in:'7',out:'7'}],
+    hint:'`r = r*10 + n%10` puis `n /= 10`.',
+    solution:`read n\nr=0\nwhile (( n > 0 )); do\n  r=$((r * 10 + n % 10))\n  n=$((n / 10))\ndone\necho $r` },
+  { id:'btable', title:'Table de multiplication', diff:'Facile', xp:15,
+    desc:'Lis un entier `n` et affiche `n×1` jusqu’à `n×5`, un produit par ligne.',
+    starter:`read n\n# Affiche n×1 .. n×5\n`,
+    tests:[{in:'3',out:'3\n6\n9\n12\n15'},{in:'5',out:'5\n10\n15\n20\n25'},{in:'1',out:'1\n2\n3\n4\n5'}],
+    hint:'Une boucle de 1 à 5 qui affiche `$((n * i))`.',
+    solution:`read n\nfor i in 1 2 3 4 5; do\n  echo $((n * i))\ndone` },
+  { id:'bpgcd', title:'PGCD (Euclide)', diff:'Moyen', xp:25,
+    desc:'Lis deux entiers `a` et `b` et affiche leur **plus grand commun diviseur**.',
+    starter:`read a b\n# Affiche le PGCD\n`,
+    tests:[{in:'12 18',out:'6'},{in:'17 5',out:'1'},{in:'100 80',out:'20'}],
+    hint:'`while (( b != 0 ))` : t=a%b ; a=b ; b=t.',
+    solution:`read a b\nwhile (( b != 0 )); do\n  t=$((a % b))\n  a=$b\n  b=$t\ndone\necho $a` },
+  { id:'bparfait', title:'Nombre parfait', diff:'Difficile', xp:40,
+    desc:'Lis un entier `n` et affiche `1` s’il est **parfait**, sinon `0`.',
+    starter:`read n\n# Affiche 1 si parfait, sinon 0\n`,
+    tests:[{in:'6',out:'1'},{in:'28',out:'1'},{in:'12',out:'0'}],
+    hint:'Additionne les diviseurs i de 1 à n-1, puis compare à n.',
+    solution:`read n\ns=0\nfor (( i=1; i<n; i++ )); do\n  if (( n % i == 0 )); then s=$((s + i)); fi\ndone\nif (( s == n )); then echo 1; else echo 0; fi` },
+  { id:'bpalindrome', title:'Nombre palindrome', diff:'Difficile', xp:40,
+    desc:'Lis un entier `n` et affiche `oui` s’il se lit pareil à l’envers (121, 1221…), sinon `non`.',
+    starter:`read n\n# Affiche "oui" ou "non"\n`,
+    tests:[{in:'121',out:'oui'},{in:'123',out:'non'},{in:'7',out:'oui'},{in:'1221',out:'oui'}],
+    hint:'Inverse le nombre, puis compare-le à l’original (garde une copie !).',
+    solution:`read n\no=$n\nr=0\nwhile (( n > 0 )); do\n  r=$((r * 10 + n % 10))\n  n=$((n / 10))\ndone\nif (( r == o )); then echo "oui"; else echo "non"; fi` }
 ];
 
 /* tracks actifs (langage courant) */
@@ -3251,7 +3730,7 @@ function renderStep(){
   const body=$('l-body'); body.innerHTML=''; body.scrollTop=0;
   if(step.type==='concept'){ L.concept={blocks:step.body,revealed:1}; L.phase='concept'; renderConceptBody(step); renderFoot(step); return; }
   const head='<div class="step-tag">'+esc(step.tag||'')+'</div>';
-  if(step.type==='choice'){ body.innerHTML=head+'<div class="step-q">'+fmt(step.q)+'</div>'+(step.code?('<pre class="code"><code>'+hl(step.code)+'</code></pre>'):'')+renderChoices(step); wireChoices(step); }
+  if(step.type==='choice'){ L.choiceOrder=shuffle(step.options.map((_,i)=>i)); body.innerHTML=head+'<div class="step-q">'+fmt(step.q)+'</div>'+(step.code?('<pre class="code"><code>'+hl(step.code)+'</code></pre>'):'')+renderChoices(step); wireChoices(step); }
   else if(step.type==='fill'){ body.innerHTML=head+'<div class="step-q">'+fmt(step.q)+'</div><div id="fillzone"></div>'; setupFill(step); }
   else if(step.type==='order'){ body.innerHTML=head+'<div class="step-q">'+fmt(step.q)+'</div><div id="orderzone"></div>'; setupOrder(step); }
   else if(step.type==='code'){ body.innerHTML=head+'<div class="step-q">'+fmt(step.q)+'</div>'+renderCodeEx(step); setupCodeEx(step); }
@@ -3271,7 +3750,8 @@ function renderConceptBody(step){
   body.scrollTop=body.scrollHeight;
 }
 function renderChoices(step){
-  return '<div class="choices">'+step.options.map((o,i)=>'<div class="choice'+(step.mono?' mono':'')+'" data-i="'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+esc(o)+'</span></div>').join('')+'</div>';
+  const ord = L.choiceOrder || step.options.map((_,i)=>i);
+  return '<div class="choices">'+ord.map((orig,i)=>'<div class="choice'+(step.mono?' mono':'')+'" data-i="'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+esc(step.options[orig])+'</span></div>').join('')+'</div>';
 }
 function wireChoices(step){
   $('l-body').querySelectorAll('.choice').forEach(c=>{ c.onclick=()=>{ if(L.phase==='done')return; $('l-body').querySelectorAll('.choice').forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); L.selected=parseInt(c.dataset.i); refreshVerify(); }; });
@@ -3327,14 +3807,14 @@ function renderFoot(step){
 }
 
 function checkCurrent(step){
-  if(step.type==='choice') return {ok:L.selected===step.answer, correct:'La bonne réponse : '+step.options[step.answer]};
+  if(step.type==='choice') return {ok:(L.choiceOrder?L.choiceOrder[L.selected]:L.selected)===step.answer, correct:'La bonne réponse : '+step.options[step.answer]};
   if(step.type==='fill') return {ok:arraysEqual(L.fills.map(f=>f.value),step.blanks), correct:'Réponse attendue : '+step.blanks.join(', ')};
   if(step.type==='order') return {ok:arraysEqual(L.order,step.lines), correct:'Vérifie l’ordre des lignes.'};
   if(step.type==='code'){ const r=RUNTIME.run($('ex-code').value,''); if(r.error) return {ok:false, correct:'Ton code a une erreur : '+r.error}; const got=(r.output||'').replace(/\s+$/,''); return {ok:got===step.expected.replace(/\s+$/,''), correct:'Sortie attendue : '+JSON.stringify(step.expected)}; }
   return {ok:true,correct:''};
 }
 function lockInputs(step){
-  if(step.type==='choice'){ $('l-body').querySelectorAll('.choice').forEach((c,i)=>{ c.classList.add('disabled'); if(i===step.answer)c.classList.add('correct'); if(i===L.selected&&L.selected!==step.answer)c.classList.add('wrong'); }); }
+  if(step.type==='choice'){ $('l-body').querySelectorAll('.choice').forEach((c,i)=>{ c.classList.add('disabled'); const orig=L.choiceOrder?L.choiceOrder[i]:i; if(orig===step.answer)c.classList.add('correct'); if(i===L.selected&&orig!==step.answer)c.classList.add('wrong'); }); }
 }
 function showFeedback(ok, explain, correct){
   const fb=$('l-fb'); if(!fb)return;
