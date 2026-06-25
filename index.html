@@ -1956,6 +1956,19 @@ int main() {
       {type:'choice', tag:'Quiz', q:'Après `int x=21; doubler(&x);` (fonction de la leçon), x vaut…',
         options:['42','21','0','84'], answer:0,
         explain:'La fonction écrit `*n = *n * 2`, donc x passe de 21 à 42.'}
+    ]},
+    { id:'l3', title:'Entraînement : pointeurs', desc:'Adresses et déréférencement', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Adresse et valeur', body:[
+        {p:'`&x` donne l’**adresse** de x. Un **pointeur** stocke une adresse, et `*p` accède à la **valeur** pointée (déréférencement).'},
+        {code:`int x = 30;
+int *p = &x;   // p contient l'adresse de x
+*p = 40;       // modifie x via le pointeur
+// x vaut maintenant 40`}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que donne l’opérateur `&` devant une variable ?', options:['Son adresse','Sa valeur','Son type','Sa taille'], answer:0, explain:'`&x` renvoie l’adresse mémoire de x.'},
+      {type:'choice', tag:'Moyen', q:'Que fait `*p` quand p est un pointeur ?', options:['Accède à la valeur pointée','Multiplie p','Crée un pointeur','Donne l’adresse'], answer:0, explain:'`*p` déréférence : il lit/écrit la valeur à l’adresse contenue dans p.'},
+      {type:'fill', tag:'Moyen', q:'Fais pointer p vers la variable x.', template:'int *p = ___x;', blanks:['&'], bank:['&','*','%','#'], explain:'`&x` fournit l’adresse de x, rangée dans p.'},
+      {type:'order', tag:'Remets dans l’ordre', q:'Modifie x à travers un pointeur.', lines:['int x = 30;','int *p = &x;','*p = 40;'], explain:'On crée x, un pointeur vers x, puis on modifie x via *p.'}
     ]}
   ]
 });
@@ -1992,6 +2005,18 @@ int main() {
       {type:'order', tag:'Remets dans l’ordre', q:'Reconstitue la définition et l’utilisation d’une structure.',
         lines:['struct Personne {','    int age;','};','int main() {','    struct Personne moi;','    moi.age = 20;','}'],
         explain:'On déclare le modèle `struct`, puis on crée une variable et on remplit ses champs.'}
+    ]},
+    { id:'l2', title:'Entraînement : structures', desc:'Champs et accès', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Regrouper des champs', body:[
+        {p:'Une `struct` regroupe plusieurs variables (les **champs**) sous un seul type. On accède à un champ avec le point `.`.'},
+        {code:`struct Point { int x; int y; };
+struct Point p;
+p.x = 3;
+p.y = 7;`}
+      ]},
+      {type:'choice', tag:'Facile', q:'Quel opérateur accède à un champ (avec une variable structure) ?', options:['Le point .','La flèche ->','Le et &','L’étoile *'], answer:0, explain:'`variable.champ` ; la flèche `->` sert avec un pointeur de structure.'},
+      {type:'fill', tag:'Moyen', q:'Affecte 5 au champ y de p.', template:'p___y = 5;', blanks:['.'], bank:['.','->','&','*'], explain:'Avec une variable structure, on utilise le point : `p.y = 5;`.'},
+      {type:'order', tag:'Remets dans l’ordre', q:'Définis puis utilise une structure.', lines:['struct Point { int x; int y; };','struct Point p;','p.x = 3;'], explain:'On déclare le modèle, on crée une variable, puis on remplit ses champs.'}
     ]}
   ]
 });
@@ -2051,6 +2076,18 @@ COURSE.push({
         expected:'15',
         hint:'On ajoute n au résultat de l’appel récursif.',
         explain:'`n + somme(n-1)` additionne 5+4+3+2+1+0 = 15.'}
+    ]},
+    { id:'l3', title:'Entraînement : récursivité', desc:'Puissance et Fibonacci', tag:'Difficile', steps:[
+      {type:'concept', tag:'Rappel', title:'Penser récursif', body:[
+        {p:'Une fonction récursive résout un problème en s’appuyant sur **une version plus petite** du même problème. Il faut **toujours** un cas de base (la condition d’arrêt) et un cas récursif.'},
+        {code:`int puiss(int b, int e) {
+    if (e == 0) return 1;        // cas de base
+    return b * puiss(b, e - 1);  // cas récursif
+}`}
+      ]},
+      {type:'choice', tag:'Facile', q:'Qu’est-ce qui arrête une fonction récursive ?', options:['Le cas de base','La boucle for','Le mot-clé break','Rien'], answer:0, explain:'Sans cas de base, les appels s’empilent à l’infini (débordement de pile).'},
+      {type:'code', tag:'Moyen', q:'Complète la puissance récursive (puiss(2, 5) → 32).', starter:`#include <stdio.h>\n\nint puiss(int b, int e) {\n    if (e == 0) return 1;\n    return b ___ puiss(b, e - 1);\n}\n\nint main() {\n    printf("%d\\n", puiss(2, 5));\n    return 0;\n}`, expected:'32', hint:'On multiplie b par le résultat de l’appel.', explain:'2⁵ = 32.'},
+      {type:'code', tag:'Expert', q:'Complète Fibonacci récursif (fib(7) → 13).', starter:`#include <stdio.h>\n\nint fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) ___ fib(n - 2);\n}\n\nint main() {\n    printf("%d\\n", fib(7));\n    return 0;\n}`, expected:'13', hint:'On additionne les deux termes précédents.', explain:'0 1 1 2 3 5 8 13 → fib(7) = 13.'}
     ]}
   ]
 });
@@ -2108,6 +2145,17 @@ printf("%d\\n", 20 >> 2); // 5`},
         expected:'24',
         hint:'Décaler de 3 vers la gauche multiplie par 2³ = 8.',
         explain:'`3 << 3` = 3 × 8 = 24.'}
+    ]},
+    { id:'l3', title:'Entraînement : bits', desc:'AND, décalage, parité', tag:'Difficile', steps:[
+      {type:'concept', tag:'Rappel', title:'Penser en binaire', body:[
+        {p:'Les opérateurs bit-à-bit agissent sur la représentation **binaire** des nombres : `&` (ET), `|` (OU), `^` (XOR), `<<` / `>>` (décalages, qui multiplient/divisent par des puissances de 2).'},
+        {code:`6 & 3    // 110 & 011 = 010 = 2
+1 << 5   // 1 décalé de 5 = 32
+7 & 1    // dernier bit : 1 si impair`}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que vaut `6 & 3` ?', options:['2','7','5','1'], answer:0, explain:'110 & 011 = 010 = 2.'},
+      {type:'code', tag:'Moyen', q:'Calcule 1 décalé de 5 bits vers la gauche (attendu : 32).', starter:`#include <stdio.h>\n\nint main() {\n    printf("%d\\n", 1 ___ 5);\n    return 0;\n}`, expected:'32', hint:'Décalage à gauche : <<.', explain:'1 << 5 = 2⁵ = 32.'},
+      {type:'code', tag:'Difficile', q:'Affiche le dernier bit de 7 (1 = impair, attendu : 1).', starter:`#include <stdio.h>\n\nint main() {\n    printf("%d\\n", 7 ___ 1);\n    return 0;\n}`, expected:'1', hint:'Le ET avec 1 isole le dernier bit.', explain:'7 & 1 = 1 → 7 est impair.'}
     ]}
   ]
 });
@@ -2251,6 +2299,19 @@ printf("%d\\n", max);  // 9`},
         expected:'1 2 5 8 9',
         hint:'On termine l’échange en remettant la valeur sauvegardée dans tmp.',
         explain:'`t[j + 1] = tmp;` complète l’échange. Le tableau devient 1 2 5 8 9.'}
+    ]},
+    { id:'l3', title:'Entraînement : algorithmes', desc:'Compter et filtrer', tag:'Difficile', steps:[
+      {type:'concept', tag:'Rappel', title:'Parcourir pour analyser', body:[
+        {p:'Beaucoup d’algorithmes se résument à **un parcours** du tableau avec un compteur ou un accumulateur, et une **condition** qui décide quoi compter ou additionner.'},
+        {code:`int t[5] = {3, 1, 3, 2, 3};
+int c = 0;
+for (int i = 0; i < 5; i++)
+    if (t[i] == 3) c++;   // compte les 3
+// c == 3`}
+      ]},
+      {type:'choice', tag:'Facile', q:'Une recherche qui examine chaque élément une fois s’appelle…', options:['une recherche linéaire','une recherche binaire','un tri','une récursion'], answer:0, explain:'On parcourt séquentiellement : c’est la recherche linéaire.'},
+      {type:'code', tag:'Moyen', q:'Compte combien de fois 3 apparaît dans {3,1,3,2,3} (attendu : 3).', starter:`#include <stdio.h>\n\nint main() {\n    int t[5] = {3, 1, 3, 2, 3};\n    int c = 0;\n    for (int i = 0; i < 5; i++)\n        if (t[i] ___ 3) c++;\n    printf("%d\\n", c);\n    return 0;\n}`, expected:'3', hint:'Teste l’égalité avec ==.', explain:'Il y a trois 3 dans le tableau.'},
+      {type:'code', tag:'Expert', q:'Additionne les éléments > 5 de {2,8,1,9,5,7} (attendu : 24).', starter:`#include <stdio.h>\n\nint main() {\n    int t[6] = {2, 8, 1, 9, 5, 7};\n    int s = 0;\n    for (int i = 0; i < 6; i++)\n        if (t[i] ___ 5) s += t[i];\n    printf("%d\\n", s);\n    return 0;\n}`, expected:'24', hint:'« strictement supérieur à 5 » : >.', explain:'8 + 9 + 7 = 24.'}
     ]}
   ]
 });
@@ -3027,6 +3088,15 @@ BASH_COURSE.push({
         starter:'n=2\ncase $n in\n  1) echo "Un" ;;\n  2) echo "___" ;;\n  *) echo "Autre" ;;\nesac',
         expected:'Deux', hint:'Complète le cas du 2.',
         explain:'Le motif `2)` correspond, on affiche « Deux ».'}
+    ]},
+    { id:'l2', title:'Entraînement : case', desc:'Motifs et jokers', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Aiguiller avec case', body:[
+        {p:'`case` compare une variable à des **motifs**. Ces motifs peuvent utiliser des **jokers** comme `*.png` (toute chaîne se terminant par .png) ou `a|b` (a ou b).'},
+        {code:'case $f in\n  *.png) echo "image" ;;\n  *.txt) echo "texte" ;;\n  *) echo "inconnu" ;;\nesac'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Par quoi se termine un bloc `case` ?', options:['esac','fi','done','end'], answer:0, explain:'`esac` = case à l’envers.'},
+      {type:'code', tag:'Moyen', q:'Pour n = 3, affiche « Mercredi ».', starter:'n=3\ncase $n in\n  1) echo "Lundi" ;;\n  3) echo "___" ;;\n  *) echo "Autre" ;;\nesac', expected:'Mercredi', hint:'Complète le cas du 3.', explain:'Le motif 3) correspond.'},
+      {type:'code', tag:'Difficile', q:'Affiche « image » pour un fichier .png.', starter:'f="photo.png"\ncase $f in\n  *.___) echo "image" ;;\n  *.txt) echo "texte" ;;\n  *) echo "?" ;;\nesac', expected:'image', hint:'Le motif joker des images : *.png.', explain:'`*.png` correspond à "photo.png".'}
     ]}
   ]
 });
@@ -3062,6 +3132,15 @@ BASH_COURSE.push({
         starter:'arr=(a b c)\nfor (( i=0; i<${#arr[@]}; i++ )); do\n  echo ${arr[___]}\ndone',
         expected:'a\nb\nc', hint:'Utilise l’indice de boucle i.',
         explain:'`${arr[i]}` accède à l’élément courant.'}
+    ]},
+    { id:'l3', title:'Entraînement : tableaux', desc:'Maximum et filtrage', tag:'Entraînement', steps:[
+      {type:'concept', tag:'Rappel', title:'Analyser un tableau', body:[
+        {p:'On parcourt un tableau avec `for x in ${arr[@]}` et on garde un **accumulateur** (max, compteur, somme) mis à jour selon une **condition**.'},
+        {code:'arr=(5 9 2 7)\nmax=${arr[0]}\nfor x in ${arr[@]}; do\n  if (( x > max )); then max=$x; fi\ndone\necho $max   # 9'}
+      ]},
+      {type:'choice', tag:'Facile', q:'Que renvoie `${#arr[@]}` ?', options:['la taille du tableau','le premier élément','le dernier indice','tout le tableau'], answer:0, explain:'C’est le nombre d’éléments du tableau.'},
+      {type:'code', tag:'Moyen', q:'Trouve le maximum de (5 9 2 7) (attendu : 9).', starter:'arr=(5 9 2 7)\nmax=${arr[0]}\nfor x in ${arr[@]}; do\n  if (( x ___ max )); then max=$x; fi\ndone\necho $max', expected:'9', hint:'On remplace si x est plus grand : >.', explain:'9 est le plus grand élément.'},
+      {type:'code', tag:'Difficile', q:'Compte les éléments > 5 de (3 8 1 9 6) (attendu : 3).', starter:'arr=(3 8 1 9 6)\nc=0\nfor x in ${arr[@]}; do\n  if (( x ___ 5 )); then c=$((c + 1)); fi\ndone\necho $c', expected:'3', hint:'« strictement supérieur à 5 » : >.', explain:'8, 9 et 6 sont > 5 → 3.'}
     ]}
   ]
 });
